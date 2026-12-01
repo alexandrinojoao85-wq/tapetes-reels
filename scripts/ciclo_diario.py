@@ -184,19 +184,23 @@ def git(*args, cwd=RAIZ):
 
 def alojar(video, repo, token):
     """Força o ramo 'media' a conter só o vídeo de hoje e devolve o link raw fixo ao commit."""
+    # O ramo 'media' parte sempre do commit atual de main + 1 commit com o vídeo do dia.
+    # É reescrito todos os dias (push --force), por isso os vídeos antigos não se acumulam.
     with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        shutil.copy(video, tmp / video.name)
-        git("init", "-q", "-b", "media", cwd=tmp)
-        git("-c", "user.name=reels-bot", "-c", "user.email=reels-bot@users.noreply.github.com",
-            "add", video.name, cwd=tmp)
-        git("-c", "user.name=reels-bot", "-c", "user.email=reels-bot@users.noreply.github.com",
-            "commit", "-q", "-m", f"Reel {video.name}", cwd=tmp)
-        remoto = f"https://x-access-token:{token}@github.com/{repo}.git"
-        git("push", "-q", "--force", remoto, "media", cwd=tmp)
-        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tmp, capture_output=True,
-                             text=True, check=True).stdout.strip()
-    return f"https://raw.githubusercontent.com/{repo}/{sha}/{video.name}"
+        arvore = Path(tmp) / "media"
+        git("worktree", "add", "-q", "-B", "media", str(arvore), "HEAD")
+        try:
+            (arvore / "media").mkdir(exist_ok=True)
+            shutil.copy(video, arvore / "media" / video.name)
+            git("add", "-f", f"media/{video.name}", cwd=arvore)
+            git("-c", "user.name=reels-bot", "-c", "user.email=reels-bot@users.noreply.github.com",
+                "commit", "-q", "-m", f"Reel {video.name}", cwd=arvore)
+            git("push", "-q", "--force", "origin", "media", cwd=arvore)
+            sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=arvore, capture_output=True,
+                                 text=True, check=True).stdout.strip()
+        finally:
+            git("worktree", "remove", "--force", str(arvore))
+    return f"https://raw.githubusercontent.com/{repo}/{sha}/media/{video.name}"
 
 
 def esperar_link(url, tentativas=20):
