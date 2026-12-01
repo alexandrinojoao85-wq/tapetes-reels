@@ -31,11 +31,12 @@ F_FORTE = RAIZ / "assets/fonts/Quicksand-Bold.ttf"      # próxima do texto pequ
 F_MEDIA = RAIZ / "assets/fonts/Quicksand-Medium.ttf"
 LOGO = RAIZ / "assets/logo.png"
 MUSICA_DIR = RAIZ / "assets/musica"
+WHOOSH = RAIZ / "assets/sfx/whoosh.wav"
 
 W, H, FPS = 1080, 1920, 30
 AREA_Y0, AREA_Y1 = 300, 1600          # zona onde a foto aparece
 AREA_W = 960
-TRANS = 0.45                          # duração das transições (s)
+TRANS = 0.5                           # duração das transições (s)
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".3gp", ".avi", ".mkv", ".webm"}
 FOTO_EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
 V_ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
@@ -100,14 +101,49 @@ def marca_topo(base, idx_logo):
             f"{base}[b0];[b0][lg]overlay=(W-w)/2:40:format=auto")
 
 
+
+BOLHAS = [  # (x base, tamanho, velocidade px/s, fase, amplitude lateral)
+    (90, 95, 95, 0, 25), (260, 55, 140, 600, 15), (430, 140, 70, 1300, 30), (620, 75, 120, 300, 20),
+    (800, 115, 85, 900, 28), (960, 60, 150, 1600, 18), (170, 80, 110, 1100, 22), (720, 50, 160, 200, 12),
+    (540, 65, 105, 1800, 20), (330, 100, 80, 450, 26),
+]
+
+
+def sprite_bolha(destino):
+    """Desenha uma bolha de sabão (anel translúcido com brilho) em PNG com transparência."""
+    from PIL import Image, ImageDraw, ImageFilter
+    n = 256
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((8, 8, n - 8, n - 8), fill=(255, 255, 255, 40), outline=(255, 255, 255, 200), width=8)
+    d.ellipse((60, 46, 118, 92), fill=(255, 255, 255, 170))
+    d.ellipse((n - 80, n - 70, n - 56, n - 50), fill=(255, 255, 255, 90))
+    im.filter(ImageFilter.GaussianBlur(1.6)).save(destino)
+
+
+def camada_bolhas(base, idx_sprite, t0):
+    """Sobrepõe bolhas a subir; t0 = tempo acumulado, para continuarem de um segmento ao outro."""
+    if idx_sprite is None:
+        return base
+    partes = [f"[{idx_sprite}:v]split={len(BOLHAS)}" + "".join(f"[s{i}]" for i in range(len(BOLHAS)))]
+    atual = base
+    for i, (x, tam, vel, fase, amp) in enumerate(BOLHAS):
+        partes.append(f"[s{i}]scale={tam}:{tam}[b{i}]")
+        y = f"{H}-mod((t+{t0:.3f})*{vel}+{fase}\\,{H + 200})"
+        xx = f"{x}+{amp}*sin((t+{t0:.3f})*1.3+{i})"
+        partes.append(f"{atual}[b{i}]overlay=x='{xx}':y='{y}':format=auto[o{i}]")
+        atual = f"[o{i}]"
+    return ";".join(partes), atual
+
+
 def dims_dentro(w, h):
     esc_ = min(AREA_W / w, (AREA_Y1 - AREA_Y0) / h)
     fw, fh = int(w * esc_) // 2 * 2, int(h * esc_) // 2 * 2
     return fw, fh, (W - fw) // 2, AREA_Y0 + ((AREA_Y1 - AREA_Y0) - fh) // 2
 
 
-def segmento(src, out, dur, rotulo=None, cor=None, gancho=None, rodape=None):
-    """Foto/vídeo inteiro sobre fundo desfocado + emblema + textos. Saída com áudio."""
+def segmento(src, out, dur, rotulo=None, cor=None, gancho=None, rodape=None, t0=0.0, sprite=None):
+    """Foto/vídeo inteiro sobre fundo turquesa animado (cores da marca) + bolhas + textos."""
     src = Path(src)
     foto = src.suffix.lower() in FOTO_EXT
     w, h, dur_orig, tem_audio = info(src)
@@ -115,27 +151,35 @@ def segmento(src, out, dur, rotulo=None, cor=None, gancho=None, rodape=None):
         dur = min(dur, dur_orig)
     fw, fh, fx, fy = dims_dentro(w, h)
     frames = int(round(dur * FPS))
+    tq, escuro, claro = CFG["cor_principal"], CFG["cor_escura"], CFG["cor_clara"]
+
+    entradas = []
+    def entrada(*args):
+        entradas.extend(args)
+        return sum(1 for a in entradas if a == "-i") - 1
 
     if foto:
-        entradas = ["-loop", "1", "-framerate", str(FPS), "-t", f"{dur}", "-i", str(src)]
-        # zoom lento (1.00 -> 1.06) feito a 2x para ficar suave
-        primeiro = (f"[0:v]{MELHORAR},scale={fw*2}:{fh*2},setsar=1,"
+        i_src = entrada("-loop", "1", "-framerate", str(FPS), "-t", f"{dur}", "-i", str(src))
+        primeiro = (f"[{i_src}:v]{MELHORAR},scale={fw*2}:{fh*2},setsar=1,"
                     f"zoompan=z='1+0.06*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
                     f":d=1:s={fw}x{fh}:fps={FPS}[fg];")
         tem_audio = False
     else:
-        entradas = ["-t", f"{dur}", "-i", str(src)]
-        primeiro = f"[0:v]fps={FPS},{MELHORAR},scale={fw}:{fh},setsar=1[fg];"
-    idx_logo = None
-    if LOGO.exists():
-        entradas += logo_entrada(dur)
-        idx_logo = 1
+        i_src = entrada("-t", f"{dur}", "-i", str(src))
+        primeiro = f"[{i_src}:v]fps={FPS},{MELHORAR},scale={fw}:{fh},setsar=1[fg];"
+    i_logo = entrada(*logo_entrada(dur)) if LOGO.exists() else None
+    i_grad = entrada("-f", "lavfi", "-t", f"{dur}", "-i",
+                     f"gradients=s={W}x{H}:c0={escuro}:c1={tq}:c2={claro}:nb_colors=3:type=linear:"
+                     f"x0=0:y0=0:x1={W}:y1={H}:speed=0.012:r={FPS}:seed=7")
+    i_spr = entrada("-loop", "1", "-framerate", str(FPS), "-t", f"{dur}", "-i", str(sprite)) if sprite else None
+    i_sil = None if tem_audio else entrada("-f", "lavfi", "-t", f"{dur}", "-i", "anullsrc=r=48000:cl=stereo")
 
-    fundo = (f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-             f"gblur=sigma=38,eq=brightness=-0.16:saturation=0.85,"
-             f"drawbox=x=0:y=0:w={W}:h=280:color=black@0.22:t=fill,"
-             f"drawbox=x={fx+10}:y={fy+14}:w={fw}:h={fh}:color=black@0.35:t=fill,"
-             f"drawbox=x={fx-6}:y={fy-6}:w={fw+12}:h={fh+12}:color=white@0.9:t=fill[bg];")
+    fundo = (f"[{i_src}:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+             f"gblur=sigma=32,format=gbrp[ph];[{i_grad}:v]format=gbrp[gr];"
+             f"[gr][ph]blend=all_mode=softlight:all_opacity=0.55,vignette=PI/5,format=yuv420p[g0];")
+    bolhas, depois_bolhas = camada_bolhas("[g0]", i_spr, t0) if i_spr is not None else ("", "[g0]")
+    moldura = (f"{depois_bolhas}drawbox=x={fx+12}:y={fy+16}:w={fw}:h={fh}:color=black@0.35:t=fill,"
+               f"drawbox=x={fx-7}:y={fy-7}:w={fw+14}:h={fh+14}:color=white@0.95:t=fill[bg];")
     camadas = []
     if rotulo:
         camadas.append(texto(rotulo, F_FORTE, 46, fy + 36, caixa=f"{cor}@0.95", borda=18,
@@ -144,26 +188,26 @@ def segmento(src, out, dur, rotulo=None, cor=None, gancho=None, rodape=None):
         linhas = textwrap.wrap(gancho, width=22)[:2]
         y0 = AREA_Y1 + 55 if len(linhas) == 1 else AREA_Y1 + 28
         for i, l in enumerate(linhas):
-            camadas.append(texto(l, F_SCRIPT, 100, y0 + i * 112, caixa=f"{CFG['cor_principal']}@0.96",
-                                 borda=22, ini=0.15, fim=dur - TRANS))
+            ini_l = 0.2 + i * 0.12
+            y_anim = f"'{y0 + i * 112}+60*max(0\\,1-(t-{ini_l})/0.35)'"
+            camadas.append(texto(l, F_SCRIPT, 100, y_anim, caixa=f"{escuro}@0.92",
+                                 borda=22, ini=ini_l, fim=dur - TRANS))
     elif rodape:
         camadas.append(texto(rodape, F_FORTE, 44, AREA_Y1 + 100, cor="white", ini=TRANS,
                              fim=dur - TRANS))
     sobre = f"[bg][fg]overlay={fx}:{fy}:format=auto"
     if camadas:
         sobre += "," + ",".join(camadas)
-    grafo = primeiro + fundo + marca_topo(sobre, idx_logo) + ",format=yuv420p[v]"
+    grafo = (primeiro + fundo + (bolhas + ";" if bolhas else "") + moldura +
+             marca_topo(sobre, i_logo) + ",format=yuv420p[v]")
 
-    cmd = ["ffmpeg", "-y", *entradas]
     if tem_audio:
-        grafo += ";[0:a]aresample=48000,aformat=channel_layouts=stereo[a]"
+        grafo += f";[{i_src}:a]aresample=48000,aformat=channel_layouts=stereo[a]"
         mapa = ["-map", "[v]", "-map", "[a]"]
     else:
-        ia = 2 if idx_logo else 1
-        cmd += ["-f", "lavfi", "-t", f"{dur}", "-i", "anullsrc=r=48000:cl=stereo"]
-        mapa = ["-map", "[v]", "-map", f"{ia}:a"]
-    cmd += ["-filter_complex", grafo, *mapa, "-t", f"{dur}", *V_ENC, *A_ENC, str(out)]
-    run(cmd)
+        mapa = ["-map", "[v]", "-map", f"{i_sil}:a"]
+    run(["ffmpeg", "-y", *entradas, "-filter_complex", grafo, *mapa, "-t", f"{dur}",
+         *V_ENC, *A_ENC, str(out)])
     return dur
 
 
@@ -200,22 +244,23 @@ def juntar(partes, duracoes, saida_tmp):
     """Encadeia os segmentos com transições suaves (xfade + acrossfade)."""
     if len(partes) == 1:
         Path(saida_tmp).write_bytes(Path(partes[0]).read_bytes())
-        return duracoes[0]
+        return duracoes[0], []
     entradas = []
     for p in partes:
         entradas += ["-i", str(p)]
-    efeitos = CFG.get("transicoes", ["fade", "smoothleft", "fadeblack", "smoothup"])
-    grafo, v_ant, a_ant, acum = [], "[0:v]", "[0:a]", duracoes[0]
+    efeitos = CFG.get("transicoes", ["zoomin", "slideleft", "circleopen", "smoothup", "radial"])
+    grafo, v_ant, a_ant, acum, instantes = [], "[0:v]", "[0:a]", duracoes[0], []
     for i in range(1, len(partes)):
         ef = efeitos[(i - 1) % len(efeitos)]
         off = acum - TRANS
+        instantes.append(off)
         grafo.append(f"{v_ant}[{i}:v]xfade=transition={ef}:duration={TRANS}:offset={off:.3f}[v{i}]")
         grafo.append(f"{a_ant}[{i}:a]acrossfade=d={TRANS}[a{i}]")
         v_ant, a_ant = f"[v{i}]", f"[a{i}]"
         acum = off + duracoes[i]
     run(["ffmpeg", "-y", *entradas, "-filter_complex", ";".join(grafo),
          "-map", v_ant, "-map", a_ant, *V_ENC, *A_ENC, str(saida_tmp)])
-    return acum
+    return acum, instantes
 
 
 def ordenar(pasta):
@@ -249,37 +294,61 @@ def main(pasta, saida):
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        partes, duracoes = [], []
+        sprite = tmp / "bolha.png"
+        try:
+            sprite_bolha(sprite)
+        except Exception as e:  # sem Pillow: segue sem bolhas
+            print("Aviso: sem bolhas no fundo:", e)
+            sprite = None
+        partes, duracoes, t0 = [], [], 0.0
         for i, (src, rot, cor, d) in enumerate(seq):
             out = tmp / f"p{i:02d}.mp4"
             g = gancho if i == 0 and tipo != "pronto" else None
             r = None if g else rodapes[i % len(rodapes)]
-            duracoes.append(segmento(src, out, d + (0.6 if g else 0), rot, cor, g, r))
+            dd = segmento(src, out, d + (0.6 if g else 0), rot, cor, g, r, t0=t0, sprite=sprite)
+            duracoes.append(dd)
             partes.append(out)
-        fundo = next((s for s, *_ in seq if s.suffix.lower() in FOTO_EXT), None)
-        if fundo is None:  # só vídeos: usa um fotograma como fundo do cartão
+            t0 += dd - TRANS  # o segmento seguinte começa sobreposto pela transição
+        fundo = next((s_ for s_, *_ in seq if s_.suffix.lower() in FOTO_EXT), None)
+        if fundo is None:
             fundo = tmp / "fundo.jpg"
             run(["ffmpeg", "-y", "-ss", "0.5", "-i", str(seq[0][0]), "-frames:v", "1", str(fundo)])
         fim = tmp / "fim.mp4"
         duracoes.append(cartao_final(fim, fundo, float(CFG["duracao_final"])))
         partes.append(fim)
         junto = tmp / "junto.mp4"
-        total = juntar(partes, duracoes, junto)
+        total, instantes = juntar(partes, duracoes, junto)
 
+        # Áudio final: música + whoosh nas transições + som original (baixo) dos vídeos
         musicas = sorted(p for p in MUSICA_DIR.glob("*") if p.suffix.lower() in {".mp3", ".m4a", ".wav", ".aac"})
         saida.parent.mkdir(parents=True, exist_ok=True)
+        entradas, grafo, mistura = ["-i", str(junto)], [], []
+        vo = CFG["volume_audio_original_com_musica"] if musicas else 1.0
+        grafo.append(f"[0:a]volume={vo}[a0]")
+        mistura.append("[a0]")
+        idx = 1
         if musicas:
             m = random.choice(musicas)
-            vo, vm = CFG["volume_audio_original_com_musica"], CFG["volume_musica"]
-            grafo = (f"[0:a]volume={vo}[a0];[1:a]volume={vm},afade=t=in:d=0.5,"
-                     f"afade=t=out:st={max(total - 1.5, 0):.2f}:d=1.5[a1];"
-                     f"[a0][a1]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
-                     f"aresample=48000[a]")
-            run(["ffmpeg", "-y", "-i", str(junto), "-stream_loop", "-1", "-i", str(m),
-                 "-filter_complex", grafo, "-map", "0:v", "-map", "[a]", "-c:v", "copy", *A_ENC,
-                 "-t", f"{total:.2f}", "-movflags", "+faststart", str(saida)])
-        else:
-            run(["ffmpeg", "-y", "-i", str(junto), "-c", "copy", "-movflags", "+faststart", str(saida)])
+            entradas += ["-stream_loop", "-1", "-i", str(m)]
+            grafo.append(f"[{idx}:a]volume={CFG['volume_musica']},afade=t=in:d=0.6,"
+                         f"afade=t=out:st={max(total - 1.8, 0):.2f}:d=1.8,atrim=0:{total:.2f}[mus]")
+            mistura.append("[mus]")
+            idx += 1
+            print("Música:", m.name)
+        if WHOOSH.exists() and instantes:
+            entradas += ["-i", str(WHOOSH)]
+            n = len(instantes)
+            grafo.append(f"[{idx}:a]volume={CFG.get('volume_whoosh', 0.5)},asplit={n}" +
+                         "".join(f"[w{i}]" for i in range(n)))
+            for i, t in enumerate(instantes):
+                ms = max(0, int((t - 0.15) * 1000))
+                grafo.append(f"[w{i}]adelay={ms}|{ms}[wd{i}]")
+                mistura.append(f"[wd{i}]")
+        grafo.append("".join(mistura) + f"amix=inputs={len(mistura)}:duration=first:"
+                     f"dropout_transition=0:normalize=0,alimiter=limit=0.9,aresample=48000[a]")
+        run(["ffmpeg", "-y", *entradas, "-filter_complex", ";".join(grafo), "-map", "0:v",
+             "-map", "[a]", "-c:v", "copy", *A_ENC, "-t", f"{total:.2f}",
+             "-movflags", "+faststart", str(saida)])
     print(f"OK {saida} ({total:.1f}s, {len(seq)} imagens, {tipo})")
 
 
