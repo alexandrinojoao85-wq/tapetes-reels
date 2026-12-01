@@ -137,11 +137,11 @@ def carimbo(nome):
         return None
 
 
-def agrupar_banco(pasta, ficheiros, intervalo_min=20, maximo=6):
+def agrupar_banco(pasta, ficheiros, intervalo_min=20, maximo=6, minimo=3):
     """
     Pasta "Banco ..." = arquivo de fotos soltas. Fotos tiradas com poucos minutos de
-    diferença pertencem ao mesmo serviço e formam uma publicação (no máximo 6 fotos).
-    Uma foto isolada junta-se ao grupo seguinte do mesmo dia, para o vídeo não ficar curto demais.
+    diferença pertencem ao mesmo serviço e ficam juntas (no máximo 6 fotos por Reel).
+    Grupos com menos de 3 fotos juntam-se aos serviços seguintes, para o Reel ter duração decente.
     """
     vistos, itens = set(), []
     for fid, nome in ficheiros:
@@ -162,11 +162,10 @@ def agrupar_banco(pasta, ficheiros, intervalo_min=20, maximo=6):
         atual.append((c, nome, fid))
     if atual:
         grupos.append(atual)
-    # junta fotos isoladas ao grupo seguinte do mesmo dia
+    # junta grupos pequenos aos seguintes até ter pelo menos `minimo` fotos (sem passar de `maximo`)
     juntos = []
     for g in grupos:
-        if juntos and len(juntos[-1]) == 1 and juntos[-1][0][0].date() == g[0][0].date() \
-                and len(g) < maximo:
+        if juntos and len(juntos[-1]) < minimo and len(juntos[-1]) + len(g) <= maximo:
             juntos[-1].extend(g)
         else:
             juntos.append(list(g))
