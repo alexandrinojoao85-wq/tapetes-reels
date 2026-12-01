@@ -1,24 +1,43 @@
 {
   "marca": "Tapetes Lavagens Automática",
-  "cor_principal": "0x0B4F9C",
+  "local": "Kilamba · Luanda",
+  "cor_principal": "0x0897B1",
   "cor_antes": "0xC62828",
   "cor_depois": "0x2E7D32",
-  "duracao_max_clipe": 6,
-  "duracao_foto": 3,
-  "duracao_final": 3.5,
-  "volume_musica": 0.35,
+  "duracao_max_clipe": 5,
+  "duracao_foto": 2.6,
+  "duracao_final": 3.2,
+  "volume_musica": 0.6,
   "volume_audio_original_com_musica": 0.25,
-  "ganchos": [
-    "Olha esta diferença!",
-    "Antes e depois de uma lavagem profunda",
-    "Ninguém acredita que é o mesmo tapete",
-    "Sofá novo? Não, só bem lavado",
-    "Veja o que sai de um tapete sujo"
+  "transicoes": [
+    "fade",
+    "smoothleft",
+    "fade",
+    "smoothup"
   ],
-  "cartao_final": [
+  "ganchos": [
+    "Mais um serviço concluído",
+    "Higienização profunda de estofos",
+    "Sofás e colchões limpos de verdade",
+    "Lavagem profissional ao domicílio",
+    "Assim fica depois da nossa lavagem",
+    "Limpeza que se vê"
+  ],
+  "ganchos_antes_depois": [
+    "Antes e depois da lavagem",
+    "Veja a diferença",
+    "Do sujo ao limpo",
+    "O antes e o depois falam por si"
+  ],
+  "rodapes": [
     "Recolhemos e entregamos em casa",
-    "Tapetes  ·  Sofás  ·  Cortinas",
-    "Centralidade do Kilamba e arredores",
-    "Peça orçamento no WhatsApp"
-  ]
+    "Tapetes · Sofás · Colchões · Cortinas",
+    "Higienização profissional",
+    "Orçamento rápido pelo WhatsApp"
+  ],
+  "final_servicos": "Tapetes · Sofás · Colchões · Cortinas",
+  "final_frase": "Recolhemos e entregamos em sua casa",
+  "final_botao": "PEÇA ORÇAMENTO NO WHATSAPP",
+  "final_rodape": "Link na bio  ·  Centralidade do Kilamba",
+  "final_titulo": "Lavagem ao domicílio"
 }
