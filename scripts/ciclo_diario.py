@@ -2,7 +2,7 @@
 """
 Ciclo diário (corre no GitHub Actions):
   1. Lê a pasta pública "Reels Instagram/Fila" do Google Drive.
-  2. Escolhe o próximo trabalho por publicar (ordem alfabética).
+  2. Escolhe o próximo trabalho: o de melhor nota no ranking do revisor (rever_fila.py).
      - Cada SUBPASTA da Fila é um trabalho (clipes antes*/depois*, gancho.txt, legenda.txt).
      - Um vídeo solto na raiz da Fila também é um trabalho (tratado como "pronto").
   3. Monta o Reel com scripts/editar_reel.py.
@@ -178,6 +178,52 @@ def agrupar_banco(pasta, ficheiros, intervalo_min=20, maximo=6, minimo=3):
     return trabalhos
 
 
+RANKING = RAIZ / "ranking.json"
+FOTO_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def priorizar(fila):
+    """
+    Ordena a fila pela nota do revisor (scripts/rever_fila.py): melhores primeiro.
+    Trabalhos reprovados não saem; fotos fracas marcadas pelo revisor ficam de fora.
+    Trabalhos ainda sem nota entram com nota neutra (50).
+    """
+    if not RANKING.exists():
+        return fila
+    notas = json.loads(RANKING.read_text()).get("trabalhos", {})
+    saida = []
+    for t in fila:
+        r = notas.get(chave(t["nome"]))
+        if r is None:
+            t["nota"] = 50.0
+        elif not r["aprovado"]:
+            continue
+        else:
+            t["nota"] = r["nota"]
+            fora = set(r.get("excluir", []))
+            if fora:
+                t["ficheiros"] = [(fid, n) for fid, n in t["ficheiros"] if chave(fid) not in fora]
+        saida.append(t)
+    saida.sort(key=lambda t: -t["nota"])
+    return saida
+
+
+def endireitar(caminho):
+    """Aplica a rotação EXIF (fotos de telemóvel apareciam de lado no vídeo)."""
+    if caminho.suffix.lower() not in FOTO_EXT:
+        return
+    try:
+        from PIL import Image, ImageOps
+        with Image.open(caminho) as im:
+            orient = im.getexif().get(0x0112, 1)
+            if orient == 1:
+                return
+            novo = ImageOps.exif_transpose(im).convert("RGB")
+        novo.save(caminho, quality=95)
+    except Exception as e:
+        print(f"Aviso: não consegui endireitar {caminho.name}: {e}")
+
+
 def git(*args, cwd=RAIZ):
     subprocess.run(["git", *args], cwd=cwd, check=True)
 
@@ -232,12 +278,13 @@ def main():
     registo = json.loads(REGISTO.read_text()) if REGISTO.exists() else {"publicados": []}
     feitos = set(registo["publicados"])
     fila = [t for t in listar_fila(os.environ["FILA_URL"]) if chave(t["nome"]) not in feitos]
+    fila = priorizar(fila)
     if not fila:
-        print("Fila vazia: nada para publicar hoje.")
+        print("Fila vazia (ou só restam trabalhos reprovados pelo revisor): nada para publicar hoje.")
         return
     trab = fila[0]
-    print(f"Trabalho de hoje: {trab['nome']} ({len(trab['ficheiros'])} ficheiros); "
-          f"ficam {len(fila) - 1} na fila.")
+    print(f"Trabalho de hoje: {trab['nome']} ({len(trab['ficheiros'])} ficheiros, "
+          f"nota {trab.get('nota', 's/ nota')}); ficam {len(fila) - 1} na fila.")
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -246,6 +293,7 @@ def main():
         for fid, nome in trab["ficheiros"]:
             destino = entrada / (f"pronto{Path(nome).suffix}" if trab["solto"] else nome)
             gdown.download(id=fid, output=str(destino), quiet=True)
+            endireitar(destino)
         gancho = (entrada / "gancho.txt").read_text(encoding="utf-8").strip() \
             if (entrada / "gancho.txt").exists() else ""
         legenda = (entrada / "legenda.txt").read_text(encoding="utf-8").strip() \
@@ -275,8 +323,9 @@ def main():
 
     registo["publicados"].append(chave(trab["nome"]))
     REGISTO.write_text(json.dumps(registo, indent=2))
+    git("add", "publicados.json")
     git("-c", "user.name=reels-bot", "-c", "user.email=reels-bot@users.noreply.github.com",
-        "commit", "-q", "-am", f"Publicado: reel de {dt.date.today().isoformat()}")
+        "commit", "-q", "-m", f"Proposto: reel de {dt.date.today().isoformat()}")
     git("push", "-q")
     print("Concluído.")
 
