@@ -25,10 +25,11 @@ jobs:
 
       - name: Instalar FFmpeg (versão pré-compilada, mais rápida que o apt)
         run: |
-          curl -sL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
+          curl -sL https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz -o /tmp/ffmpeg.tar.xz
           mkdir -p /tmp/ffmpeg && tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1
-          sudo install /tmp/ffmpeg/ffmpeg /tmp/ffmpeg/ffprobe /usr/local/bin/
+          sudo install /tmp/ffmpeg/bin/ffmpeg /tmp/ffmpeg/bin/ffprobe /usr/local/bin/
           ffmpeg -version | head -1
+          ffmpeg -hide_banner -filters | grep -q drawtext && echo "drawtext OK"
 
       - uses: actions/setup-python@v5
         with:
