@@ -18,6 +18,7 @@ Opcionais: GITHUB_REPOSITORY, GITHUB_TOKEN (fornecidos pelo Actions), SIMULAR=1 
 """
 import datetime as dt
 import hashlib
+import html
 import json
 import os
 import re
@@ -50,16 +51,53 @@ def slug(txt):
     return re.sub(r"[^a-zA-Z0-9]+", "-", t).strip("-").lower()[:40] or "reel"
 
 
+ENTRADA = re.compile(
+    r'<a href="https://drive\.google\.com/(file/d|drive/folders)/([\w-]+)[^"]*"[^>]*>.*?'
+    r'<div class="flip-entry-title">([^<]*)</div>', re.S)
+
+
+def ler_pasta(pasta_id):
+    """Lista uma pasta pública do Drive pela vista incorporada (sem o limite de 50 ficheiros)."""
+    url = f"https://drive.google.com/embeddedfolderview?id={pasta_id}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        pagina = r.read().decode("utf-8", "replace")
+    for tipo, fid, nome in ENTRADA.findall(pagina):
+        yield ("pasta" if "folders" in tipo else "ficheiro"), fid, html.unescape(nome).strip()
+
+
+class Item:
+    def __init__(self, id, path):
+        self.id, self.path = id, path
+
+
+def listar_drive(url):
+    m = re.search(r"folders/([\w-]+)", url) or re.search(r"[?&]id=([\w-]+)", url)
+    if not m:
+        raise SystemExit("FILA_URL não parece um link de pasta do Google Drive.")
+    itens = []
+    for tipo, fid, nome in ler_pasta(m.group(1)):
+        if tipo == "ficheiro":
+            itens.append(Item(fid, f"Fila/{nome}"))
+        else:  # um nível de subpastas: cada uma é um trabalho ou um "Banco"
+            for tipo2, fid2, nome2 in ler_pasta(fid):
+                if tipo2 == "ficheiro":
+                    itens.append(Item(fid2, f"Fila/{nome}/{nome2}"))
+    return itens
+
+
 def listar_fila(url):
     try:
-        itens = gdown.download_folder(url=url, skip_download=True, quiet=True, remaining_ok=True)
-    except Exception as e:  # pasta vazia ou temporariamente inacessível
+        itens = listar_drive(url)
+    except SystemExit:
+        raise
+    except Exception as e:  # pasta temporariamente inacessível
         print(f"Não foi possível listar a Fila: {e}")
         return []
     if not itens:
         return []
     raiz = Path(itens[0].path).parts[0]
-    trabalhos = {}
+    trabalhos, bancos = {}, {}
     for it in itens:
         partes = Path(it.path).parts
         rel = partes[1:] if partes and partes[0] == raiz else partes
@@ -74,9 +112,71 @@ def listar_fila(url):
                                         "ficheiros": [(it.id, nome_fich)]}
         else:
             pasta = rel[0]
+            if pasta.lower().startswith("banco"):
+                bancos.setdefault(pasta, []).append((it.id, nome_fich))
+                continue
             t = trabalhos.setdefault(pasta, {"nome": pasta, "solto": False, "ficheiros": []})
             t["ficheiros"].append((it.id, nome_fich))
+    for pasta, ficheiros in bancos.items():
+        for t in agrupar_banco(pasta, ficheiros):
+            trabalhos[t["nome"]] = t
     return [trabalhos[k] for k in sorted(trabalhos)]
+
+
+CARIMBO = re.compile(r"(\d{4})-(\d{2})-(\d{2})[-_ ]?(\d{2})[-.:]?(\d{2})[-.:]?(\d{2})")
+
+
+def carimbo(nome):
+    """Data/hora no nome do ficheiro (ex.: PHOTO-2025-05-26-17-40-30.jpg, IMG_20250526_174030.jpg)."""
+    m = CARIMBO.search(nome.replace("_", "-"))
+    if not m:
+        return None
+    try:
+        return dt.datetime(*map(int, m.groups()))
+    except ValueError:
+        return None
+
+
+def agrupar_banco(pasta, ficheiros, intervalo_min=20, maximo=6):
+    """
+    Pasta "Banco ..." = arquivo de fotos soltas. Fotos tiradas com poucos minutos de
+    diferença pertencem ao mesmo serviço e formam uma publicação (no máximo 6 fotos).
+    Uma foto isolada junta-se ao grupo seguinte do mesmo dia, para o vídeo não ficar curto demais.
+    """
+    vistos, itens = set(), []
+    for fid, nome in ficheiros:
+        if Path(nome).suffix.lower() not in MEDIA_EXT or nome in vistos:
+            continue  # ignora .txt, .gif e duplicados com o mesmo nome
+        vistos.add(nome)
+        itens.append((carimbo(nome) or dt.datetime.max, nome, fid))
+    itens.sort()
+    grupos, atual = [], []
+    for c, nome, fid in itens:
+        if atual:
+            anterior = atual[-1][0]
+            mesmo = (c != dt.datetime.max and anterior != dt.datetime.max
+                     and (c - anterior).total_seconds() <= intervalo_min * 60)
+            if not mesmo or len(atual) >= maximo:
+                grupos.append(atual)
+                atual = []
+        atual.append((c, nome, fid))
+    if atual:
+        grupos.append(atual)
+    # junta fotos isoladas ao grupo seguinte do mesmo dia
+    juntos = []
+    for g in grupos:
+        if juntos and len(juntos[-1]) == 1 and juntos[-1][0][0].date() == g[0][0].date() \
+                and len(g) < maximo:
+            juntos[-1].extend(g)
+        else:
+            juntos.append(list(g))
+    trabalhos = []
+    for g in juntos:
+        inicio = g[0][0]
+        marca = inicio.strftime("%Y-%m-%d %H%M") if inicio != dt.datetime.max else g[0][1]
+        trabalhos.append({"nome": f"{pasta} {marca}", "solto": False, "banco": True,
+                          "ficheiros": [(fid, f"{i:02d}_{nome}") for i, (_, nome, fid) in enumerate(g)]})
+    return trabalhos
 
 
 def git(*args, cwd=RAIZ):
@@ -163,7 +263,9 @@ def main():
         print("Link público:", url)
         esperar_link(url)
 
-    ok = chamar_make({"segredo": os.environ["MAKE_SEGREDO"], "nome": trab["nome"],
+    descricao = ("Fotos de um serviço já realizado (lavagem de sofás, estofos, colchões, tapetes "
+                 "ou cadeiras); o vídeo mostra o resultado final") if trab.get("banco") else trab["nome"]
+    ok = chamar_make({"segredo": os.environ["MAKE_SEGREDO"], "nome": descricao,
                       "video_url": url, "legenda": legenda, "gancho": gancho})
     if not ok:
         raise SystemExit("O Make não confirmou a publicação (ver WhatsApp / histórico do Make).")
