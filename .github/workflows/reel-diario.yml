@@ -8,6 +8,9 @@ on:
       simular:
         description: "Só montar o vídeo, sem publicar (1 = sim)"
         default: "0"
+      so_revisor:
+        description: "Só correr o revisor de qualidade, sem fazer vídeo (1 = sim)"
+        default: "0"
 
 permissions:
   contents: write
@@ -19,7 +22,7 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +41,18 @@ jobs:
       - name: Instalar dependências
         run: pip install -q -r requirements.txt
 
+      - name: Revisor de qualidade (só avalia fotos novas; as outras estão em cache)
+        env:
+          FILA_URL: ${{ secrets.FILA_URL }}
+        run: |
+          git config user.name "reels-bot"
+          git config user.email "reels-bot@users.noreply.github.com"
+          python scripts/rever_fila.py
+          git add ranking.json
+          git diff --cached --quiet || { git commit -q -m "Revisor: ranking atualizado"; git push -q; }
+
       - name: Ciclo diário
+        if: ${{ github.event.inputs.so_revisor != '1' }}
         env:
           FILA_URL: ${{ secrets.FILA_URL }}
           MAKE_WEBHOOK: ${{ secrets.MAKE_WEBHOOK }}
