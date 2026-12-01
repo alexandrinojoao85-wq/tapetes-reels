@@ -1,0 +1,54 @@
+name: Reel diário
+
+on:
+  schedule:
+    - cron: "30 16 * * *"   # 17:30 em Luanda, todos os dias
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: "Só montar o vídeo, sem publicar (1 = sim)"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reel-diario
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install -q -r requirements.txt
+
+      - name: Ciclo diário
+        env:
+          FILA_URL: ${{ secrets.FILA_URL }}
+          MAKE_WEBHOOK: ${{ secrets.MAKE_WEBHOOK }}
+          MAKE_SEGREDO: ${{ secrets.MAKE_SEGREDO }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIMULAR: ${{ github.event.inputs.simular || '0' }}
+        run: |
+          git config user.name "reels-bot"
+          git config user.email "reels-bot@users.noreply.github.com"
+          python scripts/ciclo_diario.py
+
+      - name: Guardar vídeo da simulação
+        if: ${{ github.event.inputs.simular == '1' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-simulado
+          path: simulacao/*.mp4
+          if-no-files-found: ignore
