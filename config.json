@@ -1,0 +1,24 @@
+{
+  "marca": "Tapetes Lavagens Automática",
+  "cor_principal": "0x0B4F9C",
+  "cor_antes": "0xC62828",
+  "cor_depois": "0x2E7D32",
+  "duracao_max_clipe": 6,
+  "duracao_foto": 3,
+  "duracao_final": 3.5,
+  "volume_musica": 0.35,
+  "volume_audio_original_com_musica": 0.25,
+  "ganchos": [
+    "Olha esta diferença!",
+    "Antes e depois de uma lavagem profunda",
+    "Ninguém acredita que é o mesmo tapete",
+    "Sofá novo? Não, só bem lavado",
+    "Veja o que sai de um tapete sujo"
+  ],
+  "cartao_final": [
+    "Recolhemos e entregamos em casa",
+    "Tapetes  ·  Sofás  ·  Cortinas",
+    "Centralidade do Kilamba e arredores",
+    "Peça orçamento no WhatsApp"
+  ]
+}
