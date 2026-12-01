@@ -7,13 +7,15 @@
   "duracao_max_clipe": 5,
   "duracao_foto": 2.6,
   "duracao_final": 3.2,
-  "volume_musica": 0.6,
-  "volume_audio_original_com_musica": 0.25,
+  "volume_musica": 0.85,
+  "volume_audio_original_com_musica": 0.3,
   "transicoes": [
-    "fade",
-    "smoothleft",
-    "fade",
-    "smoothup"
+    "zoomin",
+    "slideleft",
+    "circleopen",
+    "smoothup",
+    "radial",
+    "slideright"
   ],
   "ganchos": [
     "Mais um serviço concluído",
@@ -39,5 +41,8 @@
   "final_frase": "Recolhemos e entregamos em sua casa",
   "final_botao": "PEÇA ORÇAMENTO NO WHATSAPP",
   "final_rodape": "Link na bio  ·  Centralidade do Kilamba",
-  "final_titulo": "Lavagem ao domicílio"
+  "final_titulo": "Lavagem ao domicílio",
+  "cor_escura": "0x04324A",
+  "cor_clara": "0x3FD8E6",
+  "volume_whoosh": 0.45
 }
