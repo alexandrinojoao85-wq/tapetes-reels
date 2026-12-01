@@ -21,6 +21,10 @@ Fila/
   video-ja-editado.mp4   ← um vídeo solto na raiz é publicado tal como está (+ cartão final)
 ```
 
+### Arquivo de fotos antigas ("Banco")
+
+Uma subpasta cujo nome começa por **Banco** (ex.: `Banco 01`) é um arquivo de fotos soltas. O sistema agrupa sozinho as fotos tiradas com até 20 minutos de diferença (lê a data e hora no nome, ex.: `PHOTO-2025-05-26-17-40-30.jpg`) e faz uma publicação por grupo (até 6 fotos). GIFs e duplicados são ignorados. Como `001…` vem antes de `Banco…` na ordem alfabética, os trabalhos novos da equipa têm sempre prioridade; o arquivo preenche os dias sem material novo.
+
 Dicas de gravação: telemóvel **na vertical**, 5–10 s por clipe, boa luz, mesmo ângulo no antes e no depois.
 
 Os ficheiros `.txt` têm de ser texto simples (não Google Docs).
