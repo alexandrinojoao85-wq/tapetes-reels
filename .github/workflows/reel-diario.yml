@@ -41,9 +41,11 @@ jobs:
       - name: Instalar dependências
         run: pip install -q -r requirements.txt
 
-      - name: Revisor de qualidade (só avalia fotos novas; as outras estão em cache)
+      - name: Revisor de qualidade (técnico em todas as fotos novas + IA nos próximos a sair)
         env:
           FILA_URL: ${{ secrets.FILA_URL }}
+          MAKE_WEBHOOK: ${{ secrets.MAKE_WEBHOOK }}
+          MAKE_SEGREDO: ${{ secrets.MAKE_SEGREDO }}
         run: |
           git config user.name "reels-bot"
           git config user.email "reels-bot@users.noreply.github.com"
