@@ -1394,25 +1394,25 @@
   "fff9960987af3e33": 20.7
  },
  "resumo": {
-  "aprovados": 376,
-  "atualizado": "2026-12-02 00:07 UTC",
+  "aprovados": 368,
+  "atualizado": "2026-12-02 00:33 UTC",
   "fotos_avaliadas": 1392,
   "fotos_excluidas": 28,
   "nota_media_foto": 71.4,
-  "rejeitados_pela_ia": 6,
-  "reprovados": 16,
-  "revistos_pela_ia": 12,
+  "rejeitados_pela_ia": 14,
+  "reprovados": 24,
+  "revistos_pela_ia": 32,
   "top10_trabalhos": [
-   84.8,
-   84.6,
-   84.5,
    84.3,
-   84.3,
-   84.3,
-   84.3,
-   84.2,
-   84.2,
-   83.9
+   81.8,
+   81.8,
+   81.8,
+   81.6,
+   81.6,
+   81.5,
+   81.5,
+   81.4,
+   81.1
   ],
   "trabalhos": 392
  },
@@ -1456,10 +1456,17 @@
    "nota": 69.0
   },
   "079e017d56908c19": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 84.3
+   "nota": 35.7,
+   "tecnica": 84.3,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Nenhuma foto mostra um artigo t\u00eaxtil limpo.",
+    "nota": 20,
+    "rejeitar": true
+   }
   },
   "0892baafc5b5b8c2": {
    "aprovado": false,
@@ -1745,7 +1752,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 6,
-   "nota": 83.9
+   "nota": 69.6,
+   "tecnica": 83.9,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Artigos vis\u00edveis, mas falta variedade e clareza nas fotos.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "2487da5feef69151": {
    "aprovado": true,
@@ -1786,10 +1800,17 @@
    "nota": 56.1
   },
   "27d574da0c2ec2dc": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 6,
-   "nota": 83.2
+   "nota": 69.3,
+   "tecnica": 83.2,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Algumas fotos n\u00e3o mostram um artigo t\u00eaxtil limpo.",
+    "nota": 60,
+    "rejeitar": true
+   }
   },
   "27ee82fe95120278": {
    "aprovado": true,
@@ -1819,7 +1840,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 82.5
+   "nota": 63.0,
+   "tecnica": 82.5,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos escuras e fundo desarrumado.",
+    "nota": 50,
+    "rejeitar": false
+   }
   },
   "2abb9cd011a4f407": {
    "aprovado": true,
@@ -1868,7 +1896,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 5,
-   "nota": 82.4
+   "nota": 69.0,
+   "tecnica": 82.4,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Algumas fotos est\u00e3o inclinadas e com a ilumina\u00e7\u00e3o inadequada.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "3160c14502a67740": {
    "aprovado": true,
@@ -2169,7 +2204,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 4,
-   "nota": 82.4
+   "nota": 75.0,
+   "tecnica": 82.4,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos mostram artigos limpos, mas com detalhes a melhorar.",
+    "nota": 70,
+    "rejeitar": false
+   }
   },
   "4e8057c43dc2783d": {
    "aprovado": true,
@@ -2190,10 +2232,17 @@
    "nota": 75.9
   },
   "4fd1fda3f3d8ee94": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 83.7
+   "nota": 35.5,
+   "tecnica": 83.7,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "N\u00e3o mostra artigo t\u00eaxtil limpo.",
+    "nota": 20,
+    "rejeitar": true
+   }
   },
   "50632597f4bf0582": {
    "aprovado": true,
@@ -2272,7 +2321,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 83.3
+   "nota": 69.3,
+   "tecnica": 83.3,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos de sof\u00e1 antes e depois, mas com sujidade ainda vis\u00edvel.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "57a85b160e0462bd": {
    "aprovado": true,
@@ -2304,7 +2360,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 83.6
+   "nota": 63.4,
+   "tecnica": 83.6,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos com sujeira ainda vis\u00edvel e enquadramento irregular.",
+    "nota": 50,
+    "rejeitar": false
+   }
   },
   "5b8a018cca2ba096": {
    "aprovado": true,
@@ -2451,7 +2514,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 84.2
+   "nota": 69.7,
+   "tecnica": 84.2,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos repetidas e pouca clareza no resultado final.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "66f798ddbf1ec746": {
    "aprovado": true,
@@ -2676,7 +2746,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 84.5
+   "nota": 75.8,
+   "tecnica": 84.5,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos boas, mas existe desarruma\u00e7\u00e3o no fundo.",
+    "nota": 70,
+    "rejeitar": false
+   }
   },
   "7e27594f73a016d3": {
    "aprovado": true,
@@ -2711,10 +2788,17 @@
    "nota": 68.1
   },
   "801a998ef3e56779": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 82.0
+   "nota": 52.8,
+   "tecnica": 82.0,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Artigo pequeno ou cortado e fotos escuras.",
+    "nota": 50,
+    "rejeitar": true
+   }
   },
   "80cab36acc0fe8b7": {
    "aprovado": true,
@@ -2768,7 +2852,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 84.3
+   "nota": 69.7,
+   "tecnica": 84.3,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Falta de boa ilumina\u00e7\u00e3o e enquadramento nos resultados.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "85c9eacc3639dfb1": {
    "aprovado": true,
@@ -2815,10 +2906,17 @@
    "nota": 62.0
   },
   "8cf84992eb2aa920": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 84.2
+   "nota": 47.7,
+   "tecnica": 84.2,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Artigos n\u00e3o limpos vis\u00edveis.",
+    "nota": 40,
+    "rejeitar": true
+   }
   },
   "8d025e9b6d89488a": {
    "aprovado": true,
@@ -2905,10 +3003,17 @@
    "nota": 64.6
   },
   "95282cfc2545013a": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 84.8
+   "nota": 53.9,
+   "tecnica": 84.8,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Falta de clareza no servi\u00e7o realizado.",
+    "nota": 50,
+    "rejeitar": true
+   }
   },
   "9680fa5d8c569561": {
    "aprovado": true,
@@ -3178,7 +3283,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 5,
-   "nota": 83.0
+   "nota": 69.2,
+   "tecnica": 83.0,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Falta clareza nas imagens e sujeira vis\u00edvel.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "b53214ed7fcc1183": {
    "aprovado": true,
@@ -3241,10 +3353,17 @@
    "nota": 66.4
   },
   "b9f5eaea2aeeace0": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 5,
-   "nota": 83.5
+   "nota": 69.4,
+   "tecnica": 83.5,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Imagens com pessoas e fundo desarrumado.",
+    "nota": 60,
+    "rejeitar": true
+   }
   },
   "ba1b5131387f957b": {
    "aprovado": true,
@@ -3376,7 +3495,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 4,
-   "nota": 84.3
+   "nota": 75.7,
+   "tecnica": 84.3,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos apresentam artigos claros e limpos, por\u00e9m uma imagem n\u00e3o mostra claramente o servi\u00e7o.",
+    "nota": 70,
+    "rejeitar": false
+   }
   },
   "c936aeb495be0fb4": {
    "aprovado": true,
@@ -3595,10 +3721,17 @@
    "nota": 74.3
   },
   "e003e268e1d1fb7e": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 82.7
+   "nota": 53.1,
+   "tecnica": 82.7,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Sujidade ainda vis\u00edvel no resultado.",
+    "nota": 50,
+    "rejeitar": true
+   }
   },
   "e3a5f62857967146": {
    "aprovado": true,
@@ -3863,7 +3996,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 84.6
+   "nota": 75.8,
+   "tecnica": 84.6,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Boa visibilidade dos artigos limpos.",
+    "nota": 70,
+    "rejeitar": false
+   }
   },
   "fcee66043a6d5462": {
    "aprovado": true,
@@ -3903,6 +4043,12 @@
   }
  },
  "visual": {
+  "079e017d56908c19": {
+   "mostra_resultado": false,
+   "motivo": "Nenhuma foto mostra um artigo t\u00eaxtil limpo.",
+   "nota": 20,
+   "rejeitar": true
+  },
   "0892baafc5b5b8c2": {
    "mostra_resultado": false,
    "motivo": "Fotos escuras e fundo desarrumado.",
@@ -3915,10 +4061,34 @@
    "nota": 50,
    "rejeitar": true
   },
+  "245b66d758d33d77": {
+   "mostra_resultado": true,
+   "motivo": "Artigos vis\u00edveis, mas falta variedade e clareza nas fotos.",
+   "nota": 60,
+   "rejeitar": false
+  },
+  "27d574da0c2ec2dc": {
+   "mostra_resultado": true,
+   "motivo": "Algumas fotos n\u00e3o mostram um artigo t\u00eaxtil limpo.",
+   "nota": 60,
+   "rejeitar": true
+  },
+  "2a9731780eb96c6f": {
+   "mostra_resultado": true,
+   "motivo": "Fotos escuras e fundo desarrumado.",
+   "nota": 50,
+   "rejeitar": false
+  },
   "30f3ddd514447e7c": {
    "mostra_resultado": true,
    "motivo": "Bom resultado vis\u00edvel, boa luz e enquadramento.",
    "nota": 80,
+   "rejeitar": false
+  },
+  "3140a3ca4d4ad7ed": {
+   "mostra_resultado": true,
+   "motivo": "Algumas fotos est\u00e3o inclinadas e com a ilumina\u00e7\u00e3o inadequada.",
+   "nota": 60,
    "rejeitar": false
   },
   "3ee066e97dd62b06": {
@@ -3927,11 +4097,41 @@
    "nota": 60,
    "rejeitar": false
   },
+  "4cb8e8d12d4f38f9": {
+   "mostra_resultado": true,
+   "motivo": "Fotos mostram artigos limpos, mas com detalhes a melhorar.",
+   "nota": 70,
+   "rejeitar": false
+  },
+  "4fd1fda3f3d8ee94": {
+   "mostra_resultado": false,
+   "motivo": "N\u00e3o mostra artigo t\u00eaxtil limpo.",
+   "nota": 20,
+   "rejeitar": true
+  },
   "54e89c4648c36903": {
    "mostra_resultado": false,
    "motivo": "Artigos est\u00e3o pequenos ou cortados e fundo desarrumado.",
    "nota": 50,
    "rejeitar": true
+  },
+  "5794193c1b0d1c9b": {
+   "mostra_resultado": true,
+   "motivo": "Fotos de sof\u00e1 antes e depois, mas com sujidade ainda vis\u00edvel.",
+   "nota": 60,
+   "rejeitar": false
+  },
+  "5a7e80a3649a68a1": {
+   "mostra_resultado": true,
+   "motivo": "Fotos com sujeira ainda vis\u00edvel e enquadramento irregular.",
+   "nota": 50,
+   "rejeitar": false
+  },
+  "66e4f422b9c52670": {
+   "mostra_resultado": true,
+   "motivo": "Fotos repetidas e pouca clareza no resultado final.",
+   "nota": 60,
+   "rejeitar": false
   },
   "6941c6a78185ff9f": {
    "mostra_resultado": true,
@@ -3951,11 +4151,65 @@
    "nota": 0,
    "rejeitar": true
   },
+  "7c581ad3f8fe1d3e": {
+   "mostra_resultado": true,
+   "motivo": "Fotos boas, mas existe desarruma\u00e7\u00e3o no fundo.",
+   "nota": 70,
+   "rejeitar": false
+  },
+  "801a998ef3e56779": {
+   "mostra_resultado": false,
+   "motivo": "Artigo pequeno ou cortado e fotos escuras.",
+   "nota": 50,
+   "rejeitar": true
+  },
+  "852af1e1d1f3f8f6": {
+   "mostra_resultado": true,
+   "motivo": "Falta de boa ilumina\u00e7\u00e3o e enquadramento nos resultados.",
+   "nota": 60,
+   "rejeitar": false
+  },
+  "8cf84992eb2aa920": {
+   "mostra_resultado": false,
+   "motivo": "Artigos n\u00e3o limpos vis\u00edveis.",
+   "nota": 40,
+   "rejeitar": true
+  },
+  "95282cfc2545013a": {
+   "mostra_resultado": false,
+   "motivo": "Falta de clareza no servi\u00e7o realizado.",
+   "nota": 50,
+   "rejeitar": true
+  },
   "9680fa5d8c569561": {
    "mostra_resultado": true,
    "motivo": "Fotos com boa ilumina\u00e7\u00e3o, mas artigo pequeno e desorganiza\u00e7\u00e3o no fundo.",
    "nota": 60,
    "rejeitar": false
+  },
+  "b4c35b683d4cfb96": {
+   "mostra_resultado": true,
+   "motivo": "Falta clareza nas imagens e sujeira vis\u00edvel.",
+   "nota": 60,
+   "rejeitar": false
+  },
+  "b9f5eaea2aeeace0": {
+   "mostra_resultado": true,
+   "motivo": "Imagens com pessoas e fundo desarrumado.",
+   "nota": 60,
+   "rejeitar": true
+  },
+  "c82b05b992c32d18": {
+   "mostra_resultado": true,
+   "motivo": "Fotos apresentam artigos claros e limpos, por\u00e9m uma imagem n\u00e3o mostra claramente o servi\u00e7o.",
+   "nota": 70,
+   "rejeitar": false
+  },
+  "e003e268e1d1fb7e": {
+   "mostra_resultado": false,
+   "motivo": "Sujidade ainda vis\u00edvel no resultado.",
+   "nota": 50,
+   "rejeitar": true
   },
   "ebd1a0038bb7cecf": {
    "mostra_resultado": false,
@@ -3973,6 +4227,12 @@
    "mostra_resultado": true,
    "motivo": "Fotos com artigos vis\u00edveis, mas falta de clareza e arruma\u00e7\u00e3o.",
    "nota": 60,
+   "rejeitar": false
+  },
+  "fc33a6adbae24e30": {
+   "mostra_resultado": true,
+   "motivo": "Boa visibilidade dos artigos limpos.",
+   "nota": 70,
    "rejeitar": false
   }
  }
