@@ -2,7 +2,8 @@
 """
 Ciclo diário (corre no GitHub Actions):
   1. Lê a pasta pública "Reels Instagram/Fila" do Google Drive.
-  2. Escolhe o próximo trabalho: o de melhor nota no ranking do revisor (rever_fila.py).
+  2. Roda o tipo de vídeo: fotos reais → vídeo IA (Higgsfield) → animação, e repete.
+     Fotos: o trabalho com melhor nota do revisor. IA: o próximo da fila no Make. Animação: guião pela IA.
      - Cada SUBPASTA da Fila é um trabalho (clipes antes*/depois*, gancho.txt, legenda.txt).
      - Um vídeo solto na raiz da Fila também é um trabalho (tratado como "pronto").
   3. Monta o Reel com scripts/editar_reel.py.
@@ -33,9 +34,12 @@ from pathlib import Path
 
 import gdown
 
+import conteudo
+
 RAIZ = Path(__file__).resolve().parent.parent
 REGISTO = RAIZ / "publicados.json"
 EDITOR = RAIZ / "scripts/editar_reel.py"
+CFG_ROT = json.loads((RAIZ / "config.json").read_text(encoding="utf-8"))
 MEDIA_EXT = {".mp4", ".mov", ".m4v", ".3gp", ".avi", ".mkv", ".webm",
              ".jpg", ".jpeg", ".png", ".webp", ".heic"}
 TEXTO = {"gancho.txt", "legenda.txt"}
@@ -277,58 +281,123 @@ def chamar_make(payload):
         return "ok" in corpo.lower() and "false" not in corpo.lower()
 
 
+def preparar_fotos(fila, tmp):
+    """Reel com as fotos reais do melhor trabalho da fila. Devolve dict ou None."""
+    if not fila:
+        return None
+    trab = fila[0]
+    print(f"Trabalho de fotos: {trab['nome']} ({len(trab['ficheiros'])} ficheiros, "
+          f"nota {trab.get('nota', 's/ nota')}); ficam {len(fila) - 1} na fila.")
+    entrada = tmp / "entrada"
+    entrada.mkdir()
+    for fid, nome in trab["ficheiros"]:
+        destino = entrada / (f"pronto{Path(nome).suffix}" if trab["solto"] else nome)
+        gdown.download(id=fid, output=str(destino), quiet=True)
+        endireitar(destino)
+    ler = lambda n: (entrada / n).read_text(encoding="utf-8").strip() if (entrada / n).exists() else ""
+    video = tmp / f"{dt.date.today().isoformat()}_{slug(trab['nome'])}.mp4"
+    subprocess.run([sys.executable, str(EDITOR), str(entrada), str(video)], check=True)
+    descricao = ("Fotos de um serviço já realizado (lavagem de sofás, estofos, colchões, tapetes "
+                 "ou cadeiras); o vídeo mostra o resultado final") if trab.get("banco") else trab["nome"]
+    return {"video": video, "nome": descricao, "legenda": ler("legenda.txt"), "gancho": ler("gancho.txt"),
+            "registo": chave(trab["nome"]), "tema": "fotos reais"}
+
+
+def preparar_ia(tmp):
+    """Reel com clipes gerados por IA (Higgsfield) da fila do Make. Devolve dict ou None."""
+    dados = conteudo.proximo_ia()
+    if not dados:
+        return None
+    print(f"Vídeo IA: estilo {dados.get('estilo')} · {dados.get('gancho')}")
+    pasta = tmp / "clipes"
+    pasta.mkdir()
+    for i, url in enumerate(dados["clips"]):
+        conteudo.descarregar(url, pasta / f"c{i:02d}.mp4")
+    (tmp / "dados.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    video = tmp / f"{dt.date.today().isoformat()}_ia-{slug(dados.get('estilo', ''))}.mp4"
+    subprocess.run([sys.executable, str(RAIZ / "scripts/montar_ia.py"), str(tmp / "dados.json"),
+                    str(pasta), str(video)], check=True)
+    nome = (f"Vídeo ilustrativo criado com IA (estilo: {dados.get('estilo')}) sobre: {dados.get('tema', '')}. "
+            "Não é um serviço real de cliente. No fim da legenda escreve: 'Imagens criadas com IA.'")
+    return {"video": video, "nome": nome, "legenda": dados.get("legenda", ""),
+            "gancho": dados.get("gancho", ""), "registo": None, "tema": dados.get("tema", "ia")}
+
+
+def preparar_animacao(tmp, usados):
+    """Reel animado (motion graphics) com guião escrito pela IA. Nunca falha por falta de material."""
+    tema, guiao = conteudo.gerar_guiao(usados)
+    print(f"Animação: {tema} ({guiao.get('formato')})")
+    (tmp / "guiao.json").write_text(json.dumps(guiao, ensure_ascii=False), encoding="utf-8")
+    video = tmp / f"{dt.date.today().isoformat()}_animacao-{slug(tema)}.mp4"
+    subprocess.run([sys.executable, str(RAIZ / "scripts/animacao.py"), str(tmp / "guiao.json"),
+                    str(video)], check=True)
+    textos = " | ".join(c.get("texto") or c.get("titulo") or c.get("mito") or c.get("pergunta") or ""
+                        for c in guiao["cenas"])
+    return {"video": video, "nome": f"Vídeo animado com dicas da Tapetes sobre: {tema}. Conteúdo: {textos}",
+            "legenda": guiao.get("notas_legenda", ""), "gancho": guiao.get("gancho", ""),
+            "registo": None, "tema": tema}
+
+
 def main():
     registo = json.loads(REGISTO.read_text()) if REGISTO.exists() else {"publicados": []}
+    registo.setdefault("historico", [])
     feitos = set(registo["publicados"])
-    fila = [t for t in listar_fila(os.environ["FILA_URL"]) if chave(t["nome"]) not in feitos]
-    fila = priorizar(fila)
-    if not fila:
-        print("Fila vazia (ou só restam trabalhos reprovados pelo revisor): nada para publicar hoje.")
-        return
-    trab = fila[0]
-    print(f"Trabalho de hoje: {trab['nome']} ({len(trab['ficheiros'])} ficheiros, "
-          f"nota {trab.get('nota', 's/ nota')}); ficam {len(fila) - 1} na fila.")
+    rotacao = CFG_ROT.get("rotacao", ["fotos", "ia", "animacao"])
+    if registo["historico"]:
+        ultimo = registo["historico"][-1]["tipo"]
+    else:  # antes da rotação só se publicavam fotos
+        ultimo = "fotos" if registo["publicados"] else rotacao[-1]
+    i = (rotacao.index(ultimo) + 1) % len(rotacao) if ultimo in rotacao else 0
+    ordem = rotacao[i:] + rotacao[:i]
+    if os.environ.get("TIPO") in rotacao:  # forçar um tipo (testes)
+        ordem = [os.environ["TIPO"]] + [t for t in ordem if t != os.environ["TIPO"]]
+    usados = [h.get("tema") for h in registo["historico"] if h.get("tipo") == "animacao"]
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        entrada = tmp / "entrada"
-        entrada.mkdir()
-        for fid, nome in trab["ficheiros"]:
-            destino = entrada / (f"pronto{Path(nome).suffix}" if trab["solto"] else nome)
-            gdown.download(id=fid, output=str(destino), quiet=True)
-            endireitar(destino)
-        gancho = (entrada / "gancho.txt").read_text(encoding="utf-8").strip() \
-            if (entrada / "gancho.txt").exists() else ""
-        legenda = (entrada / "legenda.txt").read_text(encoding="utf-8").strip() \
-            if (entrada / "legenda.txt").exists() else ""
-
-        hoje = dt.date.today().isoformat()
-        video = tmp / f"{hoje}_{slug(trab['nome'])}.mp4"
-        subprocess.run([sys.executable, str(EDITOR), str(entrada), str(video)], check=True)
-
-        if os.environ.get("SIMULAR") == "1":
-            out = RAIZ / "simulacao" / video.name
-            out.parent.mkdir(exist_ok=True)
-            shutil.copy(video, out)
-            print(f"SIMULAÇÃO: vídeo guardado em {out}; nada publicado.")
+        prop, tipo = None, None
+        for tipo in ordem:
+            print(f"Tipo de hoje: {tipo}")
+            sub = tmp / tipo
+            sub.mkdir()
+            if tipo == "fotos":
+                fila = [t for t in listar_fila(os.environ["FILA_URL"]) if chave(t["nome"]) not in feitos]
+                prop = preparar_fotos(priorizar(fila), sub)
+            elif tipo == "ia":
+                prop = preparar_ia(sub)
+            else:
+                prop = preparar_animacao(sub, usados)
+            if prop:
+                break
+            print(f"Sem material para '{tipo}'; passa ao tipo seguinte.")
+        if not prop:
+            print("Nada para publicar hoje.")
             return
 
-        url = alojar(video, os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
+        if os.environ.get("SIMULAR") == "1":
+            out = RAIZ / "simulacao" / prop["video"].name
+            out.parent.mkdir(exist_ok=True)
+            shutil.copy(prop["video"], out)
+            print(f"SIMULAÇÃO ({tipo}): vídeo guardado em {out}; nada publicado.")
+            return
+
+        url = alojar(prop["video"], os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
         print("Link público:", url)
         esperar_link(url)
 
-    descricao = ("Fotos de um serviço já realizado (lavagem de sofás, estofos, colchões, tapetes "
-                 "ou cadeiras); o vídeo mostra o resultado final") if trab.get("banco") else trab["nome"]
-    ok = chamar_make({"segredo": os.environ["MAKE_SEGREDO"], "nome": descricao,
-                      "video_url": url, "legenda": legenda, "gancho": gancho})
+    ok = chamar_make({"segredo": os.environ["MAKE_SEGREDO"], "nome": prop["nome"],
+                      "video_url": url, "legenda": prop["legenda"], "gancho": prop["gancho"]})
     if not ok:
         raise SystemExit("O Make não confirmou a publicação (ver WhatsApp / histórico do Make).")
 
-    registo["publicados"].append(chave(trab["nome"]))
-    REGISTO.write_text(json.dumps(registo, indent=2))
+    if prop["registo"]:
+        registo["publicados"].append(prop["registo"])
+    registo["historico"].append({"data": dt.date.today().isoformat(), "tipo": tipo, "tema": prop["tema"]})
+    registo["historico"] = registo["historico"][-200:]
+    REGISTO.write_text(json.dumps(registo, indent=2, ensure_ascii=False))
     git("add", "publicados.json")
     git("-c", "user.name=reels-bot", "-c", "user.email=reels-bot@users.noreply.github.com",
-        "commit", "-q", "-m", f"Proposto: reel de {dt.date.today().isoformat()}")
+        "commit", "-q", "-m", f"Proposto ({tipo}): reel de {dt.date.today().isoformat()}")
     git("push", "-q")
     print("Concluído.")
 
