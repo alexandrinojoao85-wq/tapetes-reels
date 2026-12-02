@@ -29,8 +29,16 @@ SISTEMA = (
     "(ganchos fortes no início, listas, mitos vs verdades, satisfação de ver limpo), mas o texto é sempre original. "
     "Tipos de cena: titulo{texto,sub}, ponto{n,titulo,texto}, mito{mito,verdade}, facto{texto,etiqueta}, "
     "pergunta{pergunta,resposta}. Limites: título ≤ 60 caracteres, sub ≤ 40, titulo de ponto ≤ 32, textos ≤ 90. "
-    "Responde só em JSON: {\"gancho\": \"frase curta para a legenda\", \"cenas\": [...], "
-    "\"notas_legenda\": \"2 frases sobre o tema para quem escrever a legenda\"}."
+    "Cada cena TEM o campo \"tipo\". A primeira cena é sempre do tipo titulo. "
+    "Responde só em JSON, exatamente com esta forma (exemplo): "
+    "{\"gancho\": \"frase curta para a legenda\", \"cenas\": ["
+    "{\"tipo\": \"titulo\", \"texto\": \"3 sinais de que o sofá precisa de lavagem\", \"sub\": \"o 3.º é o mais ignorado\"}, "
+    "{\"tipo\": \"ponto\", \"n\": 1, \"titulo\": \"Cheiro a mofo\", \"texto\": \"Humidade e ácaros escondidos no estofo.\"}, "
+    "{\"tipo\": \"mito\", \"mito\": \"...\", \"verdade\": \"...\"}, "
+    "{\"tipo\": \"facto\", \"texto\": \"...\", \"etiqueta\": \"SABIA QUE?\"}, "
+    "{\"tipo\": \"pergunta\", \"pergunta\": \"...\", \"resposta\": \"...\"}], "
+    "\"notas_legenda\": \"2 frases sobre o tema para quem escrever a legenda\"}. "
+    "Usa só os tipos que o formato pede; entre 4 e 6 cenas."
 )
 
 
@@ -51,13 +59,41 @@ def chamar_ia(mensagens, max_tokens=900, modelo="gpt-4o-mini"):
     return res
 
 
-def _valida(cenas):
-    ok = []
+def _tipo(c, i):
+    """Deduz o tipo da cena quando a IA não o indica."""
+    t = str(c.get("tipo", "")).lower().replace("í", "i")
+    if t in ("titulo", "ponto", "mito", "facto", "pergunta"):
+        return t
+    if c.get("mito") and c.get("verdade"):
+        return "mito"
+    if c.get("pergunta") and c.get("resposta"):
+        return "pergunta"
+    if c.get("titulo") and (c.get("texto") or c.get("n")):
+        return "ponto"
+    if i == 0 and c.get("texto") and len(str(c["texto"])) <= 60:
+        return "titulo"
+    return "facto"
+
+
+def _valida(cenas, titulo_reserva=""):
     req = {"titulo": ["texto"], "ponto": ["titulo"], "mito": ["mito", "verdade"],
            "facto": ["texto"], "pergunta": ["pergunta", "resposta"]}
-    for c in cenas or []:
-        if isinstance(c, dict) and c.get("tipo") in req and all(str(c.get(k, "")).strip() for k in req[c["tipo"]]):
+    ok = []
+    for i, c in enumerate(cenas or []):
+        if not isinstance(c, dict):
+            continue
+        c = dict(c, tipo=_tipo(c, i))
+        if c["tipo"] == "facto" and not c.get("texto"):
+            c["texto"] = c.get("titulo", "")
+        if all(str(c.get(k, "")).strip() for k in req[c["tipo"]]):
             ok.append(c)
+    if ok and ok[0]["tipo"] != "titulo" and titulo_reserva:
+        ok.insert(0, {"tipo": "titulo", "texto": titulo_reserva[:60]})
+    n = 0
+    for c in ok:
+        if c["tipo"] == "ponto":
+            n += 1
+            c["n"] = n
     return ok[:6]
 
 
@@ -75,8 +111,9 @@ def gerar_guiao(usados):
               "A última cena deve levar o cliente a querer pedir orçamento (sem preços).")
     for _ in range(2):
         try:
-            res = chamar_ia([{"role": "system", "content": SISTEMA}, {"role": "user", "content": pedido}])
-            cenas = _valida(res.get("cenas"))
+            res = chamar_ia([{"role": "system", "content": SISTEMA}, {"role": "user", "content": pedido}],
+                            modelo="gpt-4o")
+            cenas = _valida(res.get("cenas"), res.get("titulo") or res.get("gancho") or tema)
             if len(cenas) >= 3 and cenas[0]["tipo"] == "titulo":
                 return tema, {"formato": formato, "cenas": cenas, "gancho": res.get("gancho", ""),
                               "notas_legenda": res.get("notas_legenda", "")}
