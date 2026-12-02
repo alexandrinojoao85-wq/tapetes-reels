@@ -11,6 +11,7 @@ O ciclo diário passa a publicar primeiro os trabalhos com melhor nota.
 
 O repositório é público: o ranking guarda só hashes, nunca nomes nem IDs do Drive.
 """
+import base64
 import io
 import json
 import os
@@ -31,11 +32,25 @@ FOTO_EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
 NOTA_FOTO_MIN = 38      # fotos abaixo disto saem do trabalho (se sobrarem pelo menos 3)
 NOTA_TRABALHO_MIN = 45  # trabalhos abaixo disto não são publicados
 MIN_FOTOS = 3
+VISUAL_TOPO = 3                                   # os N primeiros da fila têm sempre revisão visual
+VISUAL_MAX = int(os.environ.get("VISUAL_MAX", "12"))  # chamadas à IA por execução
+PROMPT_VISUAL = (
+    "És o revisor de conteúdo do Instagram da Tapetes Lavagens Automática (lavagem de tapetes, sofás, "
+    "colchões, cadeiras, cortinas e estofos, no Kilamba, Luanda). Recebes uma folha com as fotos de UM "
+    "serviço, que vão virar um Reel. Avalia se servem para mostrar a qualidade do trabalho a potenciais "
+    "clientes. Valoriza: o artigo limpo bem visível e a ocupar a foto, antes/depois claro, boa luz, "
+    "enquadramento direito, fundo arrumado, cores vivas. Penaliza: artigo pequeno ou cortado, fotos "
+    "repetidas, sujidade ainda visível no resultado, fundo desarrumado, fotos escuras, tremidas ou de lado. "
+    "Marca rejeitar=true se alguma foto mostrar o rosto de uma pessoa, documentos, ecrãs/capturas de ecrã, "
+    "faturas, matrículas legíveis, ou se nenhuma foto mostrar um artigo têxtil limpo. "
+    "Responde só em JSON: {\"nota\": inteiro 0-100, \"mostra_resultado\": true/false, "
+    "\"rejeitar\": true/false, \"motivo\": \"frase curta em português, sem nomes de pessoas\"}."
+)
 
 
-def baixar_miniatura(fid, tentativas=3):
+def baixar_miniatura(fid, tentativas=3, tamanho=2000):
     """Miniatura do Drive (até 2000 px), já com a rotação EXIF aplicada pelo Google."""
-    url = f"https://drive.google.com/thumbnail?id={fid}&sz=w2000"
+    url = f"https://drive.google.com/thumbnail?id={fid}&sz=w{tamanho}"
     for i in range(tentativas):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -119,6 +134,95 @@ def rever_trabalho(t, notas_fotos):
             "aprovado": nota >= NOTA_TRABALHO_MIN}
 
 
+def folha_contacto(fids, lado=512):
+    """Junta as fotos de um trabalho numa só imagem (até 6, em grelha) e devolve um data URL JPEG."""
+    imgs = [im for im in (baixar_miniatura(f, tamanho=900) for f in fids[:6]) if im is not None]
+    if not imgs:
+        return None
+    cols = 2 if len(imgs) <= 4 else 3
+    linhas = (len(imgs) + cols - 1) // cols
+    folha = Image.new("RGB", (cols * lado, linhas * lado), (20, 20, 20))
+    for i, im in enumerate(imgs):
+        im = ImageOps.contain(im, (lado - 8, lado - 8))
+        x = (i % cols) * lado + (lado - im.width) // 2
+        y = (i // cols) * lado + (lado - im.height) // 2
+        folha.paste(im, (x, y))
+    buf = io.BytesIO()
+    folha.save(buf, "JPEG", quality=82)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def avaliar_visual(t, excluir):
+    fids = [fid for fid, n in t["ficheiros"]
+            if Path(n).suffix.lower() in FOTO_EXT and chave(fid) not in excluir]
+    imagem = folha_contacto(fids)
+    if imagem is None:
+        return None
+    pedido = json.dumps({
+        "model": "gpt-4o-mini", "response_format": {"type": "json_object"}, "max_tokens": 300,
+        "messages": [
+            {"role": "system", "content": PROMPT_VISUAL},
+            {"role": "user", "content": [
+                {"type": "text", "text": f"Folha com {len(fids[:6])} fotos de um mesmo serviço."},
+                {"type": "image_url", "image_url": {"url": imagem, "detail": "high"}}]}]})
+    corpo = json.dumps({"segredo": os.environ["MAKE_SEGREDO"], "acao": "avaliar",
+                        "pedido": pedido}).encode()
+    req = urllib.request.Request(os.environ["MAKE_WEBHOOK"], data=corpo,
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            res = json.loads(r.read().decode("utf-8", "replace"))
+        if res.get("erro") or "nota" not in res:
+            print(f"  revisão visual sem resposta válida: {res}")
+            return None
+        return {"nota": max(0, min(100, int(res["nota"]))),
+                "rejeitar": bool(res.get("rejeitar")),
+                "mostra_resultado": bool(res.get("mostra_resultado", True)),
+                "motivo": str(res.get("motivo", ""))[:160]}
+    except Exception as e:
+        print(f"  revisão visual falhou: {e}")
+        return None
+
+
+def combinar(tec, vis):
+    """Nota final = 40% técnica + 60% visual; a IA pode reprovar o trabalho."""
+    r = dict(tec)
+    if vis is None:
+        return r
+    r["tecnica"] = tec["nota"]
+    r["visual"] = vis
+    r["nota"] = round(0.4 * tec["nota"] + 0.6 * vis["nota"] - (0 if vis["mostra_resultado"] else 10), 1)
+    r["aprovado"] = tec["aprovado"] and not vis["rejeitar"] and r["nota"] >= NOTA_TRABALHO_MIN
+    return r
+
+
+def revisao_visual(fila, tecnicos, cache_visual, publicados):
+    """Garante revisão visual dos primeiros da fila (os próximos a sair)."""
+    if not (os.environ.get("MAKE_WEBHOOK") and os.environ.get("MAKE_SEGREDO")):
+        print("Revisão visual desligada (faltam MAKE_WEBHOOK/MAKE_SEGREDO).")
+        return
+    por_chave = {chave(t["nome"]): t for t in fila}
+    chamadas = 0
+    while chamadas < VISUAL_MAX:
+        finais = {k: combinar(v, cache_visual.get(k)) for k, v in tecnicos.items()}
+        topo = [k for k, v in sorted(finais.items(), key=lambda kv: -kv[1]["nota"])
+                if v["aprovado"] and k not in publicados][:VISUAL_TOPO]
+        falta = [k for k in topo if k not in cache_visual]
+        if not falta:
+            break
+        k = falta[0]
+        vis = avaliar_visual(por_chave[k], set(tecnicos[k]["excluir"]))
+        chamadas += 1
+        if vis is None:
+            cache_visual[k] = {"nota": tecnicos[k]["nota"], "rejeitar": False,
+                               "mostra_resultado": True, "motivo": "revisão visual indisponível"}
+        else:
+            cache_visual[k] = vis
+        print(f"  IA: nota técnica {tecnicos[k]['nota']} -> visual {cache_visual[k]['nota']}"
+              f"{' REJEITADO' if cache_visual[k]['rejeitar'] else ''} · {cache_visual[k]['motivo']}")
+    print(f"Revisão visual: {chamadas} trabalhos avaliados pela IA nesta execução.")
+
+
 def main():
     fila = listar_fila(os.environ["FILA_URL"])
     if not fila:
@@ -146,7 +250,13 @@ def main():
                 print(f"  {feitos}/{len(pendentes)} avaliadas")
 
     notas_fotos = {fid: cache.get(chave(fid)) for t in fila for fid, _ in t["ficheiros"]}
-    trabalhos = {chave(t["nome"]): rever_trabalho(t, notas_fotos) for t in fila}
+    tecnicos = {chave(t["nome"]): rever_trabalho(t, notas_fotos) for t in fila}
+    cache_visual = {k: v for k, v in anterior.get("visual", {}).items()
+                    if v.get("motivo") != "revisão visual indisponível"}  # volta a tentar estes
+    reg = RAIZ / "publicados.json"
+    publicados = set(json.loads(reg.read_text())["publicados"]) if reg.exists() else set()
+    revisao_visual(fila, tecnicos, cache_visual, publicados)
+    trabalhos = {k: combinar(v, cache_visual.get(k)) for k, v in tecnicos.items()}
 
     todas = sorted(cache.values())
     aprovados = sorted((v["nota"] for v in trabalhos.values() if v["aprovado"]), reverse=True)
@@ -158,8 +268,11 @@ def main():
         "fotos_excluidas": sum(len(v["excluir"]) for v in trabalhos.values()),
         "nota_media_foto": round(float(np.mean(todas)), 1) if todas else None,
         "top10_trabalhos": aprovados[:10],
+        "revistos_pela_ia": len(cache_visual),
+        "rejeitados_pela_ia": sum(1 for v in cache_visual.values() if v.get("rejeitar")),
     }
-    RANKING.write_text(json.dumps({"resumo": resumo, "trabalhos": trabalhos, "fotos": cache},
+    RANKING.write_text(json.dumps({"resumo": resumo, "trabalhos": trabalhos, "fotos": cache,
+                                   "visual": cache_visual},
                                   indent=1, sort_keys=True))
     print(json.dumps(resumo, indent=2, ensure_ascii=False))
     faixas = [(0, 30), (30, 45), (45, 60), (60, 75), (75, 101)]
