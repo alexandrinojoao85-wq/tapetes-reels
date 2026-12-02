@@ -187,6 +187,7 @@ def priorizar(fila):
     Ordena a fila pela nota do revisor (scripts/rever_fila.py): melhores primeiro.
     Trabalhos reprovados não saem; fotos fracas marcadas pelo revisor ficam de fora.
     Trabalhos ainda sem nota entram com nota neutra (50).
+    Os já aprovados pela revisão visual (IA) passam à frente dos que só têm nota técnica.
     """
     if not RANKING.exists():
         return fila
@@ -200,11 +201,13 @@ def priorizar(fila):
             continue
         else:
             t["nota"] = r["nota"]
+            t["revisto_ia"] = "visual" in r
             fora = set(r.get("excluir", []))
             if fora:
                 t["ficheiros"] = [(fid, n) for fid, n in t["ficheiros"] if chave(fid) not in fora]
         saida.append(t)
-    saida.sort(key=lambda t: -t["nota"])
+    # aprovados pela revisão visual da IA saem primeiro; depois os que só têm nota técnica
+    saida.sort(key=lambda t: (not t.get("revisto_ia", False), -t["nota"]))
     return saida
 
 

@@ -33,7 +33,7 @@ NOTA_FOTO_MIN = 38      # fotos abaixo disto saem do trabalho (se sobrarem pelo 
 NOTA_TRABALHO_MIN = 45  # trabalhos abaixo disto não são publicados
 MIN_FOTOS = 3
 VISUAL_TOPO = 3                                   # os N primeiros da fila têm sempre revisão visual
-VISUAL_MAX = int(os.environ.get("VISUAL_MAX", "12"))  # chamadas à IA por execução
+VISUAL_MAX = int(os.environ.get("VISUAL_MAX", "20"))  # chamadas à IA por execução
 PROMPT_VISUAL = (
     "És o revisor de conteúdo do Instagram da Tapetes Lavagens Automática (lavagem de tapetes, sofás, "
     "colchões, cadeiras, cortinas e estofos, no Kilamba, Luanda). Recebes uma folha com as fotos de UM "
