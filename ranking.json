@@ -1394,23 +1394,25 @@
   "fff9960987af3e33": 20.7
  },
  "resumo": {
-  "aprovados": 382,
-  "atualizado": "2026-12-01 23:53 UTC",
+  "aprovados": 376,
+  "atualizado": "2026-12-02 00:07 UTC",
   "fotos_avaliadas": 1392,
   "fotos_excluidas": 28,
   "nota_media_foto": 71.4,
-  "reprovados": 10,
+  "rejeitados_pela_ia": 6,
+  "reprovados": 16,
+  "revistos_pela_ia": 12,
   "top10_trabalhos": [
-   92.6,
-   91.4,
-   91.1,
-   90.7,
-   90.1,
-   89.0,
-   87.9,
-   86.5,
-   86.4,
-   86.1
+   84.8,
+   84.6,
+   84.5,
+   84.3,
+   84.3,
+   84.3,
+   84.3,
+   84.2,
+   84.2,
+   83.9
   ],
   "trabalhos": 392
  },
@@ -1460,10 +1462,17 @@
    "nota": 84.3
   },
   "0892baafc5b5b8c2": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 85.2
+   "nota": 48.1,
+   "tecnica": 85.2,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Fotos escuras e fundo desarrumado.",
+    "nota": 40,
+    "rejeitar": true
+   }
   },
   "08b5b99998715de8": {
    "aprovado": true,
@@ -1478,12 +1487,19 @@
    "nota": 76.0
   },
   "0bd4726565d09100": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [
     "dac90814fae0ed95"
    ],
    "fotos": 3,
-   "nota": 91.1
+   "nota": 56.4,
+   "tecnica": 91.1,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Artigo pequeno e fundo desarrumado.",
+    "nota": 50,
+    "rejeitar": true
+   }
   },
   "0cef78880630242f": {
    "aprovado": true,
@@ -1839,7 +1855,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 90.7
+   "nota": 84.3,
+   "tecnica": 90.7,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Bom resultado vis\u00edvel, boa luz e enquadramento.",
+    "nota": 80,
+    "rejeitar": false
+   }
   },
   "3140a3ca4d4ad7ed": {
    "aprovado": true,
@@ -1983,7 +2006,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 87.9
+   "nota": 71.2,
+   "tecnica": 87.9,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fundo desarrumado e artigo pequeno.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "3f42793b1f031408": {
    "aprovado": true,
@@ -2214,10 +2244,17 @@
    "nota": 75.7
   },
   "54e89c4648c36903": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 4,
-   "nota": 86.4
+   "nota": 54.6,
+   "tecnica": 86.4,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Artigos est\u00e3o pequenos ou cortados e fundo desarrumado.",
+    "nota": 50,
+    "rejeitar": true
+   }
   },
   "5525518d60ca9085": {
    "aprovado": true,
@@ -2450,7 +2487,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 1,
-   "nota": 86.5
+   "nota": 64.6,
+   "tecnica": 86.5,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "A imagem n\u00e3o mostra um antes e depois claro.",
+    "nota": 50,
+    "rejeitar": false
+   }
   },
   "6a4d54b1f59b1ede": {
    "aprovado": true,
@@ -2516,7 +2560,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 89.0
+   "nota": 77.6,
+   "tecnica": 89.0,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fundo desarrumado e falta de clareza no resultado.",
+    "nota": 70,
+    "rejeitar": false
+   }
   },
   "71c7b565a6eec051": {
    "aprovado": true,
@@ -2537,10 +2588,17 @@
    "nota": 49.6
   },
   "7331aa6e3a8278a9": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 92.6
+   "nota": 27.0,
+   "tecnica": 92.6,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Nenhuma foto mostra um artigo t\u00eaxtil limpo.",
+    "nota": 0,
+    "rejeitar": true
+   }
   },
   "749880af794483ea": {
    "aprovado": true,
@@ -2856,7 +2914,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 85.1
+   "nota": 70.0,
+   "tecnica": 85.1,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos com boa ilumina\u00e7\u00e3o, mas artigo pequeno e desorganiza\u00e7\u00e3o no fundo.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "9780273caa37af2b": {
    "aprovado": true,
@@ -3630,10 +3695,17 @@
    "nota": 60.4
   },
   "ebd1a0038bb7cecf": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 86.1
+   "nota": 54.4,
+   "tecnica": 86.1,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Fotos escuras e objetos pequenos, resultado pouco vis\u00edvel.",
+    "nota": 50,
+    "rejeitar": true
+   }
   },
   "ef03e0cd0086eb4e": {
    "aprovado": true,
@@ -3684,10 +3756,17 @@
    "nota": 72.1
   },
   "f2c051fd99dd3542": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 5,
-   "nota": 91.4
+   "nota": 62.6,
+   "tecnica": 91.4,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Algumas fotos mostram sujidade ainda vis\u00edvel.",
+    "nota": 60,
+    "rejeitar": true
+   }
   },
   "f32eb15ee1a9f8c9": {
    "aprovado": true,
@@ -3753,7 +3832,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 4,
-   "nota": 90.1
+   "nota": 72.0,
+   "tecnica": 90.1,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos com artigos vis\u00edveis, mas falta de clareza e arruma\u00e7\u00e3o.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "fae799db6d55585d": {
    "aprovado": true,
@@ -3814,6 +3900,80 @@
    "excluir": [],
    "fotos": 4,
    "nota": 72.3
+  }
+ },
+ "visual": {
+  "0892baafc5b5b8c2": {
+   "mostra_resultado": false,
+   "motivo": "Fotos escuras e fundo desarrumado.",
+   "nota": 40,
+   "rejeitar": true
+  },
+  "0bd4726565d09100": {
+   "mostra_resultado": false,
+   "motivo": "Artigo pequeno e fundo desarrumado.",
+   "nota": 50,
+   "rejeitar": true
+  },
+  "30f3ddd514447e7c": {
+   "mostra_resultado": true,
+   "motivo": "Bom resultado vis\u00edvel, boa luz e enquadramento.",
+   "nota": 80,
+   "rejeitar": false
+  },
+  "3ee066e97dd62b06": {
+   "mostra_resultado": true,
+   "motivo": "Fundo desarrumado e artigo pequeno.",
+   "nota": 60,
+   "rejeitar": false
+  },
+  "54e89c4648c36903": {
+   "mostra_resultado": false,
+   "motivo": "Artigos est\u00e3o pequenos ou cortados e fundo desarrumado.",
+   "nota": 50,
+   "rejeitar": true
+  },
+  "6941c6a78185ff9f": {
+   "mostra_resultado": true,
+   "motivo": "A imagem n\u00e3o mostra um antes e depois claro.",
+   "nota": 50,
+   "rejeitar": false
+  },
+  "6ffab43160cac31d": {
+   "mostra_resultado": true,
+   "motivo": "Fundo desarrumado e falta de clareza no resultado.",
+   "nota": 70,
+   "rejeitar": false
+  },
+  "7331aa6e3a8278a9": {
+   "mostra_resultado": false,
+   "motivo": "Nenhuma foto mostra um artigo t\u00eaxtil limpo.",
+   "nota": 0,
+   "rejeitar": true
+  },
+  "9680fa5d8c569561": {
+   "mostra_resultado": true,
+   "motivo": "Fotos com boa ilumina\u00e7\u00e3o, mas artigo pequeno e desorganiza\u00e7\u00e3o no fundo.",
+   "nota": 60,
+   "rejeitar": false
+  },
+  "ebd1a0038bb7cecf": {
+   "mostra_resultado": false,
+   "motivo": "Fotos escuras e objetos pequenos, resultado pouco vis\u00edvel.",
+   "nota": 50,
+   "rejeitar": true
+  },
+  "f2c051fd99dd3542": {
+   "mostra_resultado": false,
+   "motivo": "Algumas fotos mostram sujidade ainda vis\u00edvel.",
+   "nota": 60,
+   "rejeitar": true
+  },
+  "faa212e60c7c2f43": {
+   "mostra_resultado": true,
+   "motivo": "Fotos com artigos vis\u00edveis, mas falta de clareza e arruma\u00e7\u00e3o.",
+   "nota": 60,
+   "rejeitar": false
   }
  }
 }
