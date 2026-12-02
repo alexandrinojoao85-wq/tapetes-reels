@@ -44,5 +44,36 @@
   "final_titulo": "Lavagem ao domicílio",
   "cor_escura": "0x04324A",
   "cor_clara": "0x3FD8E6",
-  "volume_whoosh": 0.45
+  "volume_whoosh": 0.45,
+  "rotacao": [
+    "fotos",
+    "ia",
+    "animacao"
+  ],
+  "temas_animacao": [
+    "Sinais de que o sofá precisa de lavagem",
+    "Ácaros no colchão e o sono da família",
+    "Manchas de café e sumo no sofá: o que fazer na hora",
+    "Erros comuns ao lavar tapetes em casa",
+    "Porque o tapete cheira mal depois da chuva",
+    "Cuidados com tapetes de lã e tapetes felpudos",
+    "Crianças, animais e estofos: como manter tudo limpo",
+    "Com que frequência lavar sofás, colchões e tapetes",
+    "Mitos de limpeza que estragam estofos",
+    "O que acontece na nossa lavagem passo a passo",
+    "Secagem: porque é importante secar bem um tapete",
+    "Cortinas: pó, alergias e quando lavar",
+    "Cadeiras de escritório e de jantar também se lavam",
+    "Preparar a casa para as festas de fim de ano",
+    "Mudança de casa: lavar antes de entrar",
+    "Época das chuvas: humidade, bolor e estofos",
+    "Alergias e rinite: o papel dos tecidos da casa",
+    "Como prolongar a vida do seu sofá",
+    "Perguntas frequentes sobre recolha e entrega no Kilamba",
+    "Diferença entre limpar por cima e higienizar a fundo",
+    "Truques virais de limpeza que não deve fazer",
+    "Cheiro de animais no sofá ou no tapete",
+    "Colchão de bebé: cuidados de higiene",
+    "Tapete da entrada: o mais sujo da casa"
+  ]
 }
