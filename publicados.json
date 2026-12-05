@@ -1,6 +1,7 @@
 {
   "publicados": [
-    "4b4838ce5a54312c"
+    "4b4838ce5a54312c",
+    "30f3ddd514447e7c"
   ],
   "historico": [
     {
@@ -12,6 +13,11 @@
       "data": "2026-12-04",
       "tipo": "animacao",
       "tema": "Manchas de café e sumo no sofá: o que fazer na hora"
+    },
+    {
+      "data": "2026-12-05",
+      "tipo": "fotos",
+      "tema": "fotos reais"
     }
   ]
 }
