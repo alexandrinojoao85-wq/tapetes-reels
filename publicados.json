@@ -1,7 +1,8 @@
 {
   "publicados": [
     "4b4838ce5a54312c",
-    "30f3ddd514447e7c"
+    "30f3ddd514447e7c",
+    "2b9e7491f627051b"
   ],
   "historico": [
     {
@@ -28,6 +29,11 @@
       "data": "2026-12-08",
       "tipo": "animacao",
       "tema": "Truques virais de limpeza que não deve fazer"
+    },
+    {
+      "data": "2026-12-09",
+      "tipo": "fotos",
+      "tema": "fotos reais"
     }
   ]
 }
