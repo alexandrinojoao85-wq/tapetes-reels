@@ -1394,14 +1394,14 @@
   "fff9960987af3e33": 20.7
  },
  "resumo": {
-  "aprovados": 327,
-  "atualizado": "2026-12-15 12:56 UTC",
+  "aprovados": 324,
+  "atualizado": "2026-12-16 07:45 UTC",
   "fotos_avaliadas": 1392,
   "fotos_excluidas": 28,
   "nota_media_foto": 71.4,
-  "rejeitados_pela_ia": 55,
-  "reprovados": 65,
-  "revistos_pela_ia": 113,
+  "rejeitados_pela_ia": 58,
+  "reprovados": 68,
+  "revistos_pela_ia": 117,
   "top10_trabalhos": [
    84.3,
    82.5,
@@ -1409,10 +1409,10 @@
    77.4,
    75.8,
    75.8,
-   75.8,
    75.7,
    75.7,
-   75.7
+   75.5,
+   75.5
   ],
   "trabalhos": 392
  },
@@ -2476,10 +2476,17 @@
    "nota": 72.9
   },
   "547b81541b4c6008": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 6,
-   "nota": 75.7
+   "nota": 44.3,
+   "tecnica": 75.7,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Resultado ainda apresenta sujidade vis\u00edvel",
+    "nota": 40,
+    "rejeitar": true
+   }
   },
   "54e89c4648c36903": {
    "aprovado": false,
@@ -2829,7 +2836,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 75.7
+   "nota": 72.3,
+   "tecnica": 75.7,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fundo desarrumado na primeira foto.",
+    "nota": 70,
+    "rejeitar": false
+   }
   },
   "6a72ee5170cae932": {
    "aprovado": true,
@@ -3180,10 +3194,17 @@
    }
   },
   "84eee8d72c0116ca": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 75.8
+   "nota": 44.3,
+   "tecnica": 75.8,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Faltam imagens de tapetes limpos vis\u00edveis.",
+    "nota": 40,
+    "rejeitar": true
+   }
   },
   "850886cf02186cf1": {
    "aprovado": true,
@@ -3379,10 +3400,17 @@
    }
   },
   "9780273caa37af2b": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 6,
-   "nota": 75.7
+   "nota": 60.3,
+   "tecnica": 75.7,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos com rosto de pessoa vis\u00edvel.",
+    "nota": 50,
+    "rejeitar": true
+   }
   },
   "98e3e3c413c0d9e3": {
    "aprovado": true,
@@ -4838,6 +4866,12 @@
    "nota": 40,
    "rejeitar": true
   },
+  "547b81541b4c6008": {
+   "mostra_resultado": false,
+   "motivo": "Resultado ainda apresenta sujidade vis\u00edvel",
+   "nota": 40,
+   "rejeitar": true
+  },
   "54e89c4648c36903": {
    "mostra_resultado": false,
    "motivo": "Artigos est\u00e3o pequenos ou cortados e fundo desarrumado.",
@@ -4926,6 +4960,12 @@
    "mostra_resultado": true,
    "motivo": "A imagem n\u00e3o mostra um antes e depois claro.",
    "nota": 50,
+   "rejeitar": false
+  },
+  "6a4d54b1f59b1ede": {
+   "mostra_resultado": true,
+   "motivo": "Fundo desarrumado na primeira foto.",
+   "nota": 70,
    "rejeitar": false
   },
   "6d30f6b06b5d0a3d": {
@@ -5024,6 +5064,12 @@
    "nota": 60,
    "rejeitar": false
   },
+  "84eee8d72c0116ca": {
+   "mostra_resultado": false,
+   "motivo": "Faltam imagens de tapetes limpos vis\u00edveis.",
+   "nota": 40,
+   "rejeitar": true
+  },
   "852af1e1d1f3f8f6": {
    "mostra_resultado": true,
    "motivo": "Falta de boa ilumina\u00e7\u00e3o e enquadramento nos resultados.",
@@ -5053,6 +5099,12 @@
    "motivo": "Fotos com boa ilumina\u00e7\u00e3o, mas artigo pequeno e desorganiza\u00e7\u00e3o no fundo.",
    "nota": 60,
    "rejeitar": false
+  },
+  "9780273caa37af2b": {
+   "mostra_resultado": true,
+   "motivo": "Fotos com rosto de pessoa vis\u00edvel.",
+   "nota": 50,
+   "rejeitar": true
   },
   "9982b3e42fdd74f1": {
    "mostra_resultado": false,
