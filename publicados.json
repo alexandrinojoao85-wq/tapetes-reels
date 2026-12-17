@@ -4,7 +4,8 @@
     "30f3ddd514447e7c",
     "2b9e7491f627051b",
     "6ffab43160cac31d",
-    "464efb63d4b7cdc7"
+    "464efb63d4b7cdc7",
+    "7c581ad3f8fe1d3e"
   ],
   "historico": [
     {
@@ -76,6 +77,11 @@
       "data": "2026-12-16",
       "tipo": "animacao",
       "tema": "Perguntas frequentes sobre recolha e entrega no Kilamba"
+    },
+    {
+      "data": "2026-12-17",
+      "tipo": "fotos",
+      "tema": "fotos reais"
     }
   ]
 }
