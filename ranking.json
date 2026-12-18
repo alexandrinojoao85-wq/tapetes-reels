@@ -1394,25 +1394,25 @@
   "fff9960987af3e33": 20.7
  },
  "resumo": {
-  "aprovados": 324,
-  "atualizado": "2026-12-17 20:42 UTC",
+  "aprovados": 323,
+  "atualizado": "2026-12-18 20:44 UTC",
   "fotos_avaliadas": 1392,
   "fotos_excluidas": 28,
   "nota_media_foto": 71.4,
-  "rejeitados_pela_ia": 58,
-  "reprovados": 68,
-  "revistos_pela_ia": 117,
+  "rejeitados_pela_ia": 59,
+  "reprovados": 69,
+  "revistos_pela_ia": 119,
   "top10_trabalhos": [
    84.3,
    82.5,
+   78.2,
    77.6,
    77.4,
    75.8,
    75.8,
    75.7,
-   75.7,
    75.5,
-   75.5
+   75.4
   ],
   "trabalhos": 392
  },
@@ -1928,7 +1928,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 75.5
+   "nota": 78.2,
+   "tecnica": 75.5,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Boa ilumina\u00e7\u00e3o e artigo limpo vis\u00edvel.",
+    "nota": 80,
+    "rejeitar": false
+   }
   },
   "2851a0c12dd166d7": {
    "aprovado": true,
@@ -2140,10 +2147,17 @@
    "nota": 50.5
   },
   "3c6f43ba1f9a5e7f": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 4,
-   "nota": 75.7
+   "nota": 50.3,
+   "tecnica": 75.7,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Fotos escuras e desarrumadas, sem resultado claro.",
+    "nota": 50,
+    "rejeitar": true
+   }
   },
   "3d0069bcb975f139": {
    "aprovado": true,
@@ -4764,6 +4778,12 @@
    "nota": 60,
    "rejeitar": true
   },
+  "27ee82fe95120278": {
+   "mostra_resultado": true,
+   "motivo": "Boa ilumina\u00e7\u00e3o e artigo limpo vis\u00edvel.",
+   "nota": 80,
+   "rejeitar": false
+  },
   "2a9731780eb96c6f": {
    "mostra_resultado": true,
    "motivo": "Fotos escuras e fundo desarrumado.",
@@ -4792,6 +4812,12 @@
    "mostra_resultado": false,
    "motivo": "Fotos escuras e artigo pequeno.",
    "nota": 40,
+   "rejeitar": true
+  },
+  "3c6f43ba1f9a5e7f": {
+   "mostra_resultado": false,
+   "motivo": "Fotos escuras e desarrumadas, sem resultado claro.",
+   "nota": 50,
    "rejeitar": true
   },
   "3ede74835efc0049": {
