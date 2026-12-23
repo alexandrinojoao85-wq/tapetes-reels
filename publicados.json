@@ -6,7 +6,8 @@
     "6ffab43160cac31d",
     "464efb63d4b7cdc7",
     "7c581ad3f8fe1d3e",
-    "27ee82fe95120278"
+    "27ee82fe95120278",
+    "fc33a6adbae24e30"
   ],
   "historico": [
     {
@@ -108,6 +109,11 @@
       "data": "2026-12-22",
       "tipo": "animacao",
       "tema": "Crianças, animais e estofos: como manter tudo limpo"
+    },
+    {
+      "data": "2026-12-23",
+      "tipo": "fotos",
+      "tema": "fotos reais"
     }
   ]
 }
