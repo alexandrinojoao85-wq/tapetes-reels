@@ -1394,14 +1394,14 @@
   "fff9960987af3e33": 20.7
  },
  "resumo": {
-  "aprovados": 322,
-  "atualizado": "2026-12-23 21:27 UTC",
+  "aprovados": 321,
+  "atualizado": "2026-12-24 21:24 UTC",
   "fotos_avaliadas": 1392,
   "fotos_excluidas": 28,
   "nota_media_foto": 71.4,
-  "rejeitados_pela_ia": 60,
-  "reprovados": 70,
-  "revistos_pela_ia": 123,
+  "rejeitados_pela_ia": 61,
+  "reprovados": 71,
+  "revistos_pela_ia": 126,
   "top10_trabalhos": [
    84.3,
    82.5,
@@ -1412,7 +1412,7 @@
    75.8,
    75.7,
    75.2,
-   75.2
+   75.0
   ],
   "trabalhos": 392
  },
@@ -2335,10 +2335,17 @@
    "nota": 66.8
   },
   "483e3bc54a91e520": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 3,
-   "nota": 75.0
+   "nota": 50.0,
+   "tecnica": 75.0,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Sujeira vis\u00edvel, falta de clareza no resultado",
+    "nota": 50,
+    "rejeitar": true
+   }
   },
   "498a8ad5d5a8d5af": {
    "aprovado": true,
@@ -2729,7 +2736,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 3,
-   "nota": 75.0
+   "nota": 66.0,
+   "tecnica": 75.0,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Fotos em \u00e2ngulos desfavor\u00e1veis e uma sujidade vis\u00edvel.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "630c3decf426cfac": {
    "aprovado": true,
@@ -4282,7 +4296,14 @@
    "aprovado": true,
    "excluir": [],
    "fotos": 4,
-   "nota": 75.2
+   "nota": 66.1,
+   "tecnica": 75.2,
+   "visual": {
+    "mostra_resultado": true,
+    "motivo": "Algumas fotos est\u00e3o escuras e com pouca visibilidade.",
+    "nota": 60,
+    "rejeitar": false
+   }
   },
   "dea6a4ab1de0a873": {
    "aprovado": true,
@@ -4890,6 +4911,12 @@
    "nota": 75,
    "rejeitar": false
   },
+  "483e3bc54a91e520": {
+   "mostra_resultado": false,
+   "motivo": "Sujeira vis\u00edvel, falta de clareza no resultado",
+   "nota": 50,
+   "rejeitar": true
+  },
   "49c16fa66ce526e9": {
    "mostra_resultado": true,
    "motivo": "Algumas fotos est\u00e3o com pouca nitidez.",
@@ -4990,6 +5017,12 @@
    "mostra_resultado": true,
    "motivo": "Faltam fotos do antes e depois claros.",
    "nota": 50,
+   "rejeitar": false
+  },
+  "629e497342740511": {
+   "mostra_resultado": true,
+   "motivo": "Fotos em \u00e2ngulos desfavor\u00e1veis e uma sujidade vis\u00edvel.",
+   "nota": 60,
    "rejeitar": false
   },
   "66e4f422b9c52670": {
@@ -5344,6 +5377,12 @@
    "mostra_resultado": true,
    "motivo": "Fotos com bom contraste, mas fundo desarrumado.",
    "nota": 70,
+   "rejeitar": false
+  },
+  "de9ff621d5918930": {
+   "mostra_resultado": true,
+   "motivo": "Algumas fotos est\u00e3o escuras e com pouca visibilidade.",
+   "nota": 60,
    "rejeitar": false
   },
   "defb86889b151927": {
