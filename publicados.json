@@ -7,7 +7,8 @@
     "464efb63d4b7cdc7",
     "7c581ad3f8fe1d3e",
     "27ee82fe95120278",
-    "fc33a6adbae24e30"
+    "fc33a6adbae24e30",
+    "c82b05b992c32d18"
   ],
   "historico": [
     {
@@ -124,6 +125,11 @@
       "data": "2026-12-25",
       "tipo": "animacao",
       "tema": "Mitos de limpeza que estragam estofos"
+    },
+    {
+      "data": "2026-12-26",
+      "tipo": "fotos",
+      "tema": "fotos reais"
     }
   ]
 }
