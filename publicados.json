@@ -8,7 +8,8 @@
     "7c581ad3f8fe1d3e",
     "27ee82fe95120278",
     "fc33a6adbae24e30",
-    "c82b05b992c32d18"
+    "c82b05b992c32d18",
+    "cb3de73ca649dbcd"
   ],
   "historico": [
     {
@@ -140,6 +141,11 @@
       "data": "2026-12-29",
       "tipo": "animacao",
       "tema": "Cadeiras de escritório e de jantar também se lavam"
+    },
+    {
+      "data": "2026-12-29",
+      "tipo": "fotos",
+      "tema": "fotos reais"
     }
   ]
 }
