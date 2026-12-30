@@ -1394,14 +1394,14 @@
   "fff9960987af3e33": 20.7
  },
  "resumo": {
-  "aprovados": 320,
-  "atualizado": "2026-12-29 22:19 UTC",
+  "aprovados": 318,
+  "atualizado": "2026-12-30 23:57 UTC",
   "fotos_avaliadas": 1392,
   "fotos_excluidas": 28,
   "nota_media_foto": 71.4,
-  "rejeitados_pela_ia": 62,
-  "reprovados": 72,
-  "revistos_pela_ia": 129,
+  "rejeitados_pela_ia": 64,
+  "reprovados": 74,
+  "revistos_pela_ia": 131,
   "top10_trabalhos": [
    84.3,
    82.5,
@@ -3026,10 +3026,17 @@
    "nota": 72.0
   },
   "74a577f008c8fde7": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 4,
-   "nota": 74.6
+   "nota": 43.8,
+   "tecnica": 74.6,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Artigos pequenos ou cortados, sem artigo t\u00eaxtil limpo.",
+    "nota": 40,
+    "rejeitar": true
+   }
   },
   "74e86bed76f56654": {
    "aprovado": false,
@@ -3632,10 +3639,17 @@
    "nota": 70.9
   },
   "a43e7ee1cde3790c": {
-   "aprovado": true,
+   "aprovado": false,
    "excluir": [],
    "fotos": 4,
-   "nota": 74.7
+   "nota": 37.9,
+   "tecnica": 74.7,
+   "visual": {
+    "mostra_resultado": false,
+    "motivo": "Fotos n\u00e3o mostram artigo t\u00eaxtil limpo",
+    "nota": 30,
+    "rejeitar": true
+   }
   },
   "a4ef04b14d3c379a": {
    "aprovado": true,
@@ -5124,6 +5138,12 @@
    "nota": 0,
    "rejeitar": true
   },
+  "74a577f008c8fde7": {
+   "mostra_resultado": false,
+   "motivo": "Artigos pequenos ou cortados, sem artigo t\u00eaxtil limpo.",
+   "nota": 40,
+   "rejeitar": true
+  },
   "74e86bed76f56654": {
    "mostra_resultado": false,
    "motivo": "Fotos com artigos pequenos e sujidade vis\u00edvel.",
@@ -5278,6 +5298,12 @@
    "mostra_resultado": false,
    "motivo": "Fotos escuras e sem artigo t\u00eaxtil limpo vis\u00edvel.",
    "nota": 60,
+   "rejeitar": true
+  },
+  "a43e7ee1cde3790c": {
+   "mostra_resultado": false,
+   "motivo": "Fotos n\u00e3o mostram artigo t\u00eaxtil limpo",
+   "nota": 30,
    "rejeitar": true
   },
   "a75587624cd6e642": {
