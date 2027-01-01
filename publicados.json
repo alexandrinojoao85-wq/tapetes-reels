@@ -9,7 +9,8 @@
     "27ee82fe95120278",
     "fc33a6adbae24e30",
     "c82b05b992c32d18",
-    "cb3de73ca649dbcd"
+    "cb3de73ca649dbcd",
+    "4cb8e8d12d4f38f9"
   ],
   "historico": [
     {
@@ -156,6 +157,11 @@
       "data": "2026-12-31",
       "tipo": "animacao",
       "tema": "Preparar a casa para as festas de fim de ano"
+    },
+    {
+      "data": "2027-01-01",
+      "tipo": "fotos",
+      "tema": "fotos reais"
     }
   ]
 }
